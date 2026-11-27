@@ -25,6 +25,8 @@ release budgets rather than inventing unmeasured latency/FPS claims.
   task](ssh-multi-hop.md): real one-/multi-bastion routes, per-hop security and
   authentication, native video, failure/cleanup tests and required implementation
   corrections. Record unavailable routes and keep this subtask open until verified.
+  Status 2026-11-28: routes validated live ([record](implementation-record.md#ssh-multi-hop));
+  only human-verifiable items (Finder GUI-agent prompt) and the platform/GPU matrix remain.
 - [ ] Measure first-frame time, decode/presentation latency, input response, FPS,
   compressed/FFI bandwidth, frame queue/byte counts, CPU/GPU use and memory. Document
   clock methodology; do not subtract unsynchronized server/client clocks as latency.

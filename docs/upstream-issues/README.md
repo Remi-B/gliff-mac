@@ -9,3 +9,4 @@ issue link in the file.
 | Draft | Found in | Status |
 | --- | --- | --- |
 | [Headless output outlives its server](headless-output-outlives-server.md) | task [14](../14-clean-up-orphan-monitors/README.md) | not filed |
+| [Dual420 keyframe whose aux stream has no IDR](dual420-aux-keyframe-not-idr.md) | task [12](../12-validate-performance-and-end-to-end/ssh-multi-hop.md) | not filed |
