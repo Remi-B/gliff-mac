@@ -7,6 +7,14 @@ import os
 struct GliffMacApp: App {
     @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
 
+    init() {
+        #if !DEBUG
+        // The live-test bridge (GLIFF_BRIDGE_FEATURES=test-ssh-config) lets an
+        // environment variable replace the user's SSH configuration: never ship it.
+        precondition(!buildInfo().testHooks, "This build links a bridge with the live-test SSH hook")
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup("Gliff") {
             SessionWindow(services: appDelegate.services)

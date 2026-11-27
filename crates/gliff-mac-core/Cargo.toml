@@ -18,5 +18,10 @@ thiserror.workspace = true
 tokio = { workspace = true, features = ["process", "io-util", "rt-multi-thread", "sync", "time"] }
 uniffi.workspace = true
 
+[features]
+# Live-test hook, off in shipped builds: GLIFF_SSH_CONFIG replaces the user's
+# ~/.ssh/config in the session policy (see scripts/live-multihop-check.sh).
+test-ssh-config = []
+
 [lints]
 workspace = true

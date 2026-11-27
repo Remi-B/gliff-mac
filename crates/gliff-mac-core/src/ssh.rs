@@ -47,6 +47,42 @@ pub(crate) fn policy_config(user: &str, system: &str) -> std::io::Result<tempfil
     Ok(file)
 }
 
+/// The user configuration the session policy includes: `~/.ssh/config`, or,
+/// in builds with the `test-ssh-config` feature (live harness only), the
+/// absolute file named by `GLIFF_SSH_CONFIG`. The path is quoted for `Include`.
+pub(crate) fn user_config(override_path: Option<&str>) -> Option<String> {
+    let Some(path) = override_path else {
+        return Some("~/.ssh/config".into());
+    };
+    let valid = path.starts_with('/')
+        && !path
+            .chars()
+            .any(|c| c.is_control() || c == '"' || c == '\\');
+    valid.then(|| format!("\"{path}\""))
+}
+
+#[cfg(feature = "test-ssh-config")]
+fn user_config_override() -> Option<String> {
+    std::env::var("GLIFF_SSH_CONFIG").ok()
+}
+
+#[cfg(not(feature = "test-ssh-config"))]
+fn user_config_override() -> Option<String> {
+    None
+}
+
+/// The session policy file every SSH command of the bridge (the session and the
+/// orphaned-monitor commands) is run with.
+pub(crate) fn session_policy() -> std::io::Result<tempfile::NamedTempFile> {
+    let user = user_config(user_config_override().as_deref()).ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "GLIFF_SSH_CONFIG must be an absolute path without quotes or control characters",
+        )
+    })?;
+    policy_config(&user, "/etc/ssh/ssh_config")
+}
+
 pub(crate) struct ProcessGroup {
     pub(crate) pid: Pid,
     pub(crate) armed: bool,
@@ -163,6 +199,21 @@ pub(crate) fn ssh(
 // Raw diagnostics never cross the bridge: even paths and hostnames can be private.
 // Unreachable hosts and timeouts are link failures (`Transport`, retried by a
 // reconnecting app); refusals that need the user's action are `Setup`.
+/// OpenSSH's own report of a refused jump: a whole line
+/// `channel N: open failed: administratively prohibited: ...`. Free text that
+/// merely contains the words (a server banner, say) is not that report.
+fn forwarding_refused(lowercase: &str) -> bool {
+    lowercase.lines().any(|line| {
+        line.strip_prefix("channel ")
+            .and_then(|rest| rest.split_once(": open failed: administratively prohibited"))
+            .is_some_and(|(number, reason)| {
+                !number.is_empty()
+                    && number.bytes().all(|b| b.is_ascii_digit())
+                    && (reason.is_empty() || reason.starts_with(": "))
+            })
+    })
+}
+
 pub(crate) fn diagnostic(bytes: &[u8]) -> GliffError {
     let s = String::from_utf8_lossy(bytes).to_ascii_lowercase();
     let transport = |message: &str| GliffError::Transport {
@@ -171,23 +222,28 @@ pub(crate) fn diagnostic(bytes: &[u8]) -> GliffError {
     let setup = |message: &str| GliffError::Setup {
         message: message.into(),
     };
-    if s.contains("timed out") {
+    if forwarding_refused(&s) {
+        // A jump host's AllowTcpForwarding/PermitOpen refuses the next hop: only
+        // its administrator or the jump chain's configuration can fix it.
+        setup("A ProxyJump host refused to forward the connection. Check the jump chain and that host's AllowTcpForwarding and PermitOpen settings.")
+    } else if s.contains("timed out") {
         transport("SSH connection timed out before the protocol handshake. Check host reachability and any ProxyJump hosts.")
     } else if s.contains("could not resolve hostname")
+        || s.contains("name does not resolve")
         || s.contains("connection refused")
         || s.contains("no route to host")
         || s.contains("network is unreachable")
     {
-        transport("SSH could not reach the host. Check the hostname or config alias, network and SSH service.")
+        transport("SSH could not reach the host or a ProxyJump host. Check the hostname or config alias, network and SSH service.")
     } else if s.contains("host key verification failed")
         || s.contains("remote host identification has changed")
     {
-        setup("SSH host key verification failed. Verify the host fingerprint in Terminal and repair known_hosts only after confirming it with the administrator.")
+        setup("SSH host key verification failed for the destination or a ProxyJump host. Verify the host fingerprint in Terminal and repair known_hosts only after confirming it with the administrator.")
     } else if s.contains("permission denied (")
         || s.contains("no such identity")
         || s.contains("sign_and_send_pubkey")
     {
-        setup("SSH key authentication failed. Check the username, identity file and GUI SSH agent; establish key authentication in Terminal first.")
+        setup("SSH key authentication failed on the destination or a ProxyJump host. Check the username, identity file and GUI SSH agent; establish key authentication in Terminal first.")
     } else if s.contains("not found")
         || s.contains("no such file")
         || s.contains("permission denied")
@@ -207,7 +263,7 @@ pub(crate) async fn run(
     tx: mpsc::Sender<Item>,
     control: Arc<Control>,
 ) -> SessionEnd {
-    let policy = match policy_config("~/.ssh/config", "/etc/ssh/ssh_config") {
+    let policy = match session_policy() {
         Ok(file) => file,
         Err(_) => {
             control.finish();
@@ -382,6 +438,20 @@ mod tests {
         );
     }
     #[test]
+    fn user_config_defaults_and_only_accepts_safe_absolute_overrides() {
+        assert_eq!(user_config(None).as_deref(), Some("~/.ssh/config"));
+        assert_eq!(
+            user_config(Some("/tmp/a b/config")).as_deref(),
+            Some("\"/tmp/a b/config\"")
+        );
+        for bad in ["relative", "~/x", "/tmp/a\"b", "/tmp/a\\b", "/tmp/a\nb", ""] {
+            assert_eq!(user_config(Some(bad)), None, "{bad:?}");
+        }
+        // Shipped builds never read the environment.
+        #[cfg(not(feature = "test-ssh-config"))]
+        assert_eq!(user_config_override(), None);
+    }
+    #[test]
     fn quotes_remote_shell_metacharacters() {
         assert_eq!(
             quote("/tmp/a'$(touch nope);b"),
@@ -493,6 +563,33 @@ mod tests {
                 true,
             ),
             ("secret Connection reset by peer", "reachability", true),
+            // Messages a failing jump host's `ssh -W` prints (verified live).
+            (
+                "channel 0: open failed: administratively prohibited: open failed\nstdio forwarding failed\nConnection closed by UNKNOWN port 65535",
+                "AllowTcpForwarding",
+                false,
+            ),
+            // A banner or server text that only mentions the words is not a refused jump.
+            (
+                "Banner: forwarding is administratively prohibited here (open failed: administratively prohibited)\nConnection reset by peer",
+                "reachability",
+                true,
+            ),
+            (
+                "channel 1: open failed: administratively prohibited by banner policy\nConnection reset by peer",
+                "reachability",
+                true,
+            ),
+            (
+                "channel 0: open failed: connect failed: Name does not resolve\nstdio forwarding failed",
+                "ProxyJump host",
+                true,
+            ),
+            (
+                "channel 0: open failed: connect failed: Connection refused\nstdio forwarding failed",
+                "ProxyJump host",
+                true,
+            ),
         ] {
             let (message, transport) = match diagnostic(raw.as_bytes()) {
                 GliffError::Transport { message } => (message, true),
@@ -562,6 +659,62 @@ mod tests {
                     "{proxy}"
                 );
                 assert!(proxy.ends_with(" jump"), "{proxy}");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn two_bastion_chain_applies_the_policy_to_every_hop() {
+        let mut user = tempfile::NamedTempFile::new().unwrap();
+        writeln!(user, "Host destination\n HostName 127.0.0.1\n User endpoint\n Port 2222\n IdentityFile /tmp/endpoint-key\n ProxyJump first,second\nHost first\n HostName 127.0.0.1\n User alpha\n Port 2201\n IdentityFile /tmp/first-key\nHost second\n HostName 127.0.0.1\n User beta\n Port 2202\n IdentityFile /tmp/second-key\nHost *\n BatchMode no\n StrictHostKeyChecking no\n StrictHostKeyChecking accept-new\n ForwardAgent yes\n ControlMaster auto").unwrap();
+        let system = tempfile::NamedTempFile::new().unwrap();
+        let policy = policy_config(
+            &format!("\"{}\"", user.path().display()),
+            &format!("\"{}\"", system.path().display()),
+        )
+        .unwrap();
+        for (host, user, port, identity) in [
+            ("destination", "endpoint", 2222, "/tmp/endpoint-key"),
+            ("first", "alpha", 2201, "/tmp/first-key"),
+            ("second", "beta", 2202, "/tmp/second-key"),
+        ] {
+            let output = Command::new("/usr/bin/ssh")
+                .args(["-vvG", "-F"])
+                .arg(policy.path())
+                .arg(host)
+                .output()
+                .await
+                .unwrap();
+            assert!(output.status.success());
+            let config = String::from_utf8_lossy(&output.stdout);
+            for expected in [
+                "batchmode yes".to_owned(),
+                "stricthostkeychecking true".into(),
+                "forwardagent no".into(),
+                "controlmaster false".into(),
+                format!("user {user}"),
+                format!("port {port}"),
+                format!("identityfile {identity}"),
+            ] {
+                assert!(
+                    config.lines().any(|line| line == expected),
+                    "{host}: missing {expected}: {config}"
+                );
+            }
+            if host == "destination" {
+                // OpenSSH nests the chain: the last hop's helper carries -J for the
+                // earlier ones, and -F (the policy) reaches every generated command.
+                let debug = String::from_utf8_lossy(&output.stderr);
+                let proxy = debug
+                    .lines()
+                    .find(|line| line.contains("implicit ProxyCommand"))
+                    .unwrap();
+                assert!(proxy.contains("-J first"), "{proxy}");
+                assert!(
+                    proxy.contains(&format!("-F {}", policy.path().display())),
+                    "{proxy}"
+                );
+                assert!(proxy.ends_with(" second"), "{proxy}");
             }
         }
     }

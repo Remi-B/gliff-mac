@@ -12,6 +12,8 @@ import Testing
         #expect(info.protocolVersion == 1)
         #expect(info.upstreamRevision.count == 40)
         #expect(!info.appVersion.isEmpty)
+        // The live-test SSH hook is never part of the checked bridge.
+        #expect(!info.testHooks)
     }
 
     @Test func invalidTargetsAndOptionsThrowTypedErrors() throws {

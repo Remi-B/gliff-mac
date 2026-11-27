@@ -29,9 +29,20 @@ lib=libgliff_mac_core.a
 rm -rf "$out"
 mkdir -p "$out/headers" "$out/universal"
 
+# GLIFF_BRIDGE_FEATURES=test-ssh-config builds the live-test hook for
+# scripts/live-multihop-check.sh; shipped builds never set it.
+features=()
+test_hooks=false
+if [[ -n "${GLIFF_BRIDGE_FEATURES:-}" ]]; then
+  [[ "$GLIFF_BRIDGE_FEATURES" == test-ssh-config ]] \
+    || { printf 'GLIFF_BRIDGE_FEATURES only accepts test-ssh-config.\n' >&2; exit 2; }
+  features=(--features "$GLIFF_BRIDGE_FEATURES")
+  test_hooks=true
+  printf 'WARNING: building the live-test bridge (test-ssh-config). Debug use only: the generated bindings reject Release builds; rebuild without GLIFF_BRIDGE_FEATURES before any other use.\n' >&2
+fi
 for target in "${targets[@]}"; do
   printf '==> Building gliff-mac-core for %s\n' "$target"
-  cargo build --locked --release --target "$target" -p gliff-mac-core
+  cargo build --locked --release --target "$target" -p gliff-mac-core ${features[@]+"${features[@]}"}
 done
 cargo build --locked --release -p gliff-uniffi-bindgen
 bindgen=target/release/gliff-uniffi-bindgen
@@ -70,6 +81,14 @@ xcodebuild -create-xcframework \
   -library "$out/universal/$lib" -headers "$out/headers" \
   -output "$artifacts/GliffCoreFFI.xcframework" > /dev/null
 cp "$gen/GliffCore.swift" "$generated/GliffCore.swift"
+if [[ "$test_hooks" == true ]]; then
+  cat >> "$generated/GliffCore.swift" <<'EOF'
+
+#if !DEBUG
+#error("The GliffCore bridge includes the live-test SSH hook. Rebuild it without GLIFF_BRIDGE_FEATURES for Release.")
+#endif
+EOF
+fi
 
 sha() { shasum -a 256 "$1" | cut -d' ' -f1; }
 uniffi="$(awk '/^name = "uniffi"$/{getline; print $3}' Cargo.lock | tr -d '"')"
@@ -79,6 +98,7 @@ cat > "$artifacts/provenance.json" <<EOF
 {
   "source_sha": "$(git rev-parse HEAD)",
   "source_dirty": $dirty,
+  "test_hooks": $test_hooks,
   "upstream_revision": "$(cat upstream-revision)",
   "rustc": "$(rustc --version)",
   "uniffi": "$uniffi",

@@ -3,11 +3,17 @@
 //! Never frame contents, host names or paths.
 //!
 //! usage: display_probe HOST USER ABSOLUTE_IDENTITY SERVER_PATH SCENARIO [ARG]
+//! (`-` as USER or IDENTITY leaves it to the SSH configuration and agent)
+//! (a build with `--features test-ssh-config` honours GLIFF_SSH_CONFIG)
 //!   resize          headless; Resize series, each answered by a configuration
 //!   mirror OUTPUT   mirror OUTPUT; a smaller window scales the stream down
 //!   hold SECONDS    headless; stream until the session ends or SECONDS pass,
 //!                   printing `streaming` on stderr once the first config arrives
 //!   cycles N        N headless sessions: first configuration, then cancel
+//!   connect         headless; wait up to 30 s for the first configuration or an
+//!                   end (failure checks), then cancel and report both
+//!   cancel MS       headless; cancel MS milliseconds after start, whatever the
+//!                   phase, and report the end and the teardown time
 use gliff_mac_core::*;
 use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, Weak};
@@ -58,9 +64,9 @@ impl Run {
         let session = GliffSession::new(
             ConnectionTarget::Ssh {
                 host: args[1].clone(),
-                user: Some(args[2].clone()),
+                user: Some(args[2].clone()).filter(|u| u != "-"),
                 port: None,
-                identity_file: Some(args[3].clone()),
+                identity_file: Some(args[3].clone()).filter(|i| i != "-"),
                 server_path: Some(args[4].clone()),
                 headless,
                 output: output.clone(),
@@ -152,8 +158,8 @@ impl Run {
             )
         });
         format!(
-            "{{\"hello\":{hello},\"configs\":[{}],\"end\":{end},\"stats\":{{\"frames\":{},\"acks\":{},\"pings\":{},\"inputs\":{},\"peak_in_flight\":{},\"decode_delay_max_us\":{}}}}}",
-            self.configs.join(","), s.frames_delivered, s.acks_sent, s.pings_sent,
+            "{{\"hello\":{hello},\"configs\":[{}],\"end\":{end},\"stats\":{{\"frames\":{},\"acks\":{},\"pongs\":{},\"pings\":{},\"inputs\":{},\"peak_in_flight\":{},\"decode_delay_max_us\":{}}}}}",
+            self.configs.join(","), s.frames_delivered, s.acks_sent, s.pongs_sent, s.pings_sent,
             s.inputs_sent, s.peak_in_flight_frames, s.decode_delay_max_us)
     }
 }
@@ -275,9 +281,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let mut run = Run::start(&args, true, None)?;
             let first = run.next_config(Duration::from_secs(25));
             let streaming_ms = run.started.elapsed().as_millis();
-            eprintln!("streaming");
             let end = match first {
                 Ok(Some(_)) => {
+                    eprintln!("streaming");
                     let deadline = Instant::now() + Duration::from_secs(seconds);
                     loop {
                         match run.next_config(deadline.saturating_duration_since(Instant::now())) {
@@ -296,6 +302,34 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             };
             format!(
                 "{{\"scenario\":\"hold\",\"streaming_ms\":{streaming_ms},\"session\":{result}}}"
+            )
+        }
+        "connect" => {
+            let mut run = Run::start(&args, true, None)?;
+            let first = run.next_config(Duration::from_secs(30));
+            let streamed = matches!(first, Ok(Some(_)));
+            let ms = run.started.elapsed().as_millis();
+            let result = match first {
+                Err(end) => run.result(&end),
+                _ => run.finish(),
+            };
+            format!(
+                "{{\"scenario\":\"connect\",\"streamed\":{streamed},\"first_ms\":{ms},\"session\":{result}}}"
+            )
+        }
+        "cancel" => {
+            let delay: u64 = arg.as_deref().unwrap_or("500").parse()?;
+            let mut run = Run::start(&args, true, None)?;
+            let early = run.next_config(Duration::from_millis(delay));
+            let streamed = matches!(early, Ok(Some(_)));
+            let cancel_at = Instant::now();
+            let result = match early {
+                Err(end) => run.result(&end),
+                _ => run.finish(),
+            };
+            format!(
+                "{{\"scenario\":\"cancel\",\"delay_ms\":{delay},\"streamed_before_cancel\":{streamed},\"teardown_ms\":{},\"session\":{result}}}",
+                cancel_at.elapsed().as_millis()
             )
         }
         "cycles" => {
