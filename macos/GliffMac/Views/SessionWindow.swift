@@ -19,7 +19,7 @@ struct SessionWindow: View {
             .focusedSceneObject(controller)
             .environmentObject(recents)
             .orphanMonitorSheet(controller: controller)
-            .background(WindowCloseObserver { controller.close() })
+            .background(WindowCloseObserver(onKey: { controller.windowBecameKey() }) { controller.close() })
             .onDisappear { controller.close() }
             #if DEBUG
             .onAppear { DebugAutoConnect.apply(to: controller) }
@@ -170,38 +170,50 @@ struct FailureView: View {
 
 /// Calls `onClose` when the hosting window closes, backing up `onDisappear`
 /// with AppKit's own notification.
+/// with AppKit's own notification, and `onKey` when it becomes key (the
+/// window then owns the shared clipboard).
 private struct WindowCloseObserver: NSViewRepresentable {
+    var onKey: @MainActor () -> Void = {}
     let onClose: @MainActor () -> Void
 
     func makeNSView(context: Context) -> ObserverView {
         let view = ObserverView()
         view.onClose = onClose
+        view.onKey = onKey
         return view
     }
 
     func updateNSView(_ view: ObserverView, context: Context) {
         view.onClose = onClose
+        view.onKey = onKey
     }
 
     final class ObserverView: NSView {
         var onClose: (@MainActor () -> Void)?
+        var onKey: (@MainActor () -> Void)?
         // Written on the main actor only; read in deinit once no one else can.
-        nonisolated(unsafe) private var observer: (any NSObjectProtocol)?
+        nonisolated(unsafe) private var observers: [any NSObjectProtocol] = []
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
-            if let observer { NotificationCenter.default.removeObserver(observer) }
-            observer = nil
+            observers.forEach(NotificationCenter.default.removeObserver)
+            observers = []
             guard let window else { return }
-            observer = NotificationCenter.default.addObserver(
+            observers.append(NotificationCenter.default.addObserver(
                 forName: NSWindow.willCloseNotification, object: window, queue: .main
             ) { [weak self] _ in
                 MainActor.assumeIsolated { self?.onClose?() }
-            }
+            })
+            observers.append(NotificationCenter.default.addObserver(
+                forName: NSWindow.didBecomeKeyNotification, object: window, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.onKey?() }
+            })
+            if window.isKeyWindow { onKey?() }
         }
 
         deinit {
-            if let observer { NotificationCenter.default.removeObserver(observer) }
+            observers.forEach(NotificationCenter.default.removeObserver)
         }
     }
 }

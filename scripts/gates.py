@@ -110,7 +110,17 @@ GATES = [
           "ReconnectionTests", "ConnectionRequestTests", "SessionControllerTests",
           "OrphanMonitorTests",
           "LiveSessionTests", "Dual420DecoderTests/lateHalvesAcrossAReconnectStayWithTheOldDecoder()")]]),
-    ("clipboard", "Shared clipboard transfers and isolation", False, "planned:11", []),
+    ("clipboard",
+     "Shared clipboard: transfers, file spool checks, opt-out, revocation and session isolation",
+     # Runs and must pass on Macs; required for qualification once the current-pin
+     # record is re-recorded with it (that needs CI's Linux gate summaries).
+     False, "macos",
+     [["cargo", "test", "--locked", "-p", "gliff-client-core", "--test", "clipboard"],
+      ["cargo", "test", "--locked", "-p", "gliff-mac-core", "clipboard::"],
+      ["swift", "test", "--package-path", PACKAGE, "--filter",
+       "clipboardEventsPrecedeTheEndAndReleaseTheRelay"],
+      ["scripts/test-app.sh"] + ["-only-testing:GliffMacTests/" + suite for suite in (
+          "SessionClipboardTests", "ClipboardFormatTests")]]),
     ("acceptance", "Cross-platform acceptance matrix and measurements", False, "planned:12",
      []),
 ]

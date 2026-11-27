@@ -20,6 +20,9 @@ final class FakeSession: RemoteSession {
     private(set) var inputs: [InputEvent] = []
     private var ended = false
     var acceptsInput = true
+    /// Set to stand for a session with a shared clipboard.
+    var clipboardEndpoint: FakeClipboard?
+    var clipboard: (any ClipboardEndpoint)? { clipboardEndpoint }
 
     func send(_ input: InputEvent) -> Bool {
         guard !ended, acceptsInput else { return false }

@@ -31,12 +31,16 @@ struct GliffMacApp: App {
 final class AppServices {
     let registry = SessionRegistry()
     let recents = RecentConnections()
-    let factory: any SessionFactory = LiveSessionFactory()
+    /// Watches `NSPasteboard.general` for every window; each window's
+    /// controller owns its own session clipboard.
+    let clipboard = ClipboardCoordinator(pasteboard: SystemPasteboard())
+    lazy var factory: any SessionFactory = LiveSessionFactory { [clipboard] in clipboard.isSharing }
     let systemEvents = SystemEvents()
 
     func makeController() -> SessionController {
         let controller = SessionController(
-            factory: factory, registry: registry, recents: recents, monitorService: LiveMonitorService())
+            factory: factory, registry: registry, recents: recents, monitorService: LiveMonitorService(),
+            clipboard: clipboard)
         systemEvents.register(controller)
         return controller
     }
