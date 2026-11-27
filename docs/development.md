@@ -132,10 +132,12 @@ and x86_64), `bridge-import` (`swift test` on the host architecture), `macos-app
 `app-tests`, `video-decode` (the Single420 video suites of the app tests) and
 `metal-chroma` (the Dual420 suites: `ChromaRecombinationTests`,
 `Dual420DecoderTests`, `FrameJobTests`, `ColorSignallingTests`), plus
-`remote-input` (the input suites of the app tests) and `displays-reconnect`
+`remote-input` (the input suites of the app tests), `displays-reconnect`
 (the driver's liveness tests, the SSH command tests, the orphaned-monitor bridge
 tests and the reconnection, resize, request, lifecycle and orphaned-monitor
-suites of the app tests).
+suites of the app tests) and `clipboard` (the end-to-end clipboard tests against
+upstream's server-side engine, the bridge's clipboard tests, the relay's clipboard
+test and the `SessionClipboardTests`/`ClipboardFormatTests` app suites).
 
 ## Native app
 
@@ -226,6 +228,21 @@ monitors removes them without asking. A host without Hyprland is skipped.
 `scripts/live-monitors-check.sh HOST USER IDENTITY` checks it live with a running
 session, a killed one and a stray output, and checks for leftovers;
 `examples/monitor_probe` runs a single check or removal.
+
+Shared clipboard ([task 11 record](11-implement-shared-clipboard/implementation-record.md)):
+each session runs upstream's `gliff-transport` clipboard engine on its own
+`gliff-clipboard` thread. The session window made key last owns the Mac pasteboard:
+only its session is offered local copies (types and file paths; the server reads the
+data on demand, also without a local paste), and only it may put the server's
+selection on the pasteboard, as lazy items fetched when an application pastes (at
+most a 2-second wait on the main thread, then in the background with progress and
+Cancel). Concealed/transient selections and Gliff's own items are never offered.
+Pasted files go to `~/Library/Caches/com.remi-b.gliff-mac/Clipboard/` after path,
+collision, budget and free-space checks, and are removed with the session. Settings ›
+Clipboard turns sharing off. The app tests use a privately named pasteboard, never the
+user's. `examples/clipboard_probe HOST USER IDENTITY SERVER_PATH REPORT.json` runs the
+live Mac↔Linux checks with synthetic content (`wl-copy`/`wl-paste` on the host; it
+sets the host's clipboard to synthetic text and clears it afterwards).
 
 `SessionController` (one per window, main actor) owns the connection form and
 phases, and ignores callbacks from sessions it replaced. `SessionRegistry` owns
