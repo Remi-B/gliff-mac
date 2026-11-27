@@ -366,6 +366,60 @@ agent or X11 connection to the server is disabled. Proxy helpers belong to the
 session's process group and are terminated during cancellation. Custom helpers
 that deliberately daemonize into a separate session remain trusted user config.
 
+### Live SSH multi-hop validation
+
+Task 12's [multi-hop subtask](12-validate-performance-and-end-to-end/ssh-multi-hop.md)
+has its own harness:
+
+```bash
+scripts/live-multihop-check.sh HOST USER IDENTITY setup      # keys, two bastion containers, authorization
+scripts/live-multihop-check.sh HOST USER IDENTITY list       # scenario names
+scripts/live-multihop-check.sh HOST USER IDENTITY check [SCENARIO]...
+scripts/live-multihop-check.sh HOST USER IDENTITY teardown   # removes everything it created
+```
+
+`setup` generates throwaway ed25519 keys under `~/.cache/gliff-multihop`. Set
+`GLIFF_MULTIHOP_DIR` to an absolute parent path to use its `gliff-multihop` child
+instead. Setup creates a private directory (mode 0700) with a run ownership marker.
+It builds an Alpine OpenSSH image and starts two labeled Docker bastions with
+run-specific names. Bastion a (user `alpha`, port 22201) may only open bastion b
+(`gliff-mh-b` on the Docker network, user `beta`, port 22202), which may only open
+HOST's sshd on port 22. The harness reads the destination's host key through the
+strictly verified helper SSH connection. It records the destination and exact
+temporary `~/.ssh/authorized_keys` line before adding it. Teardown verifies
+Docker IDs and labels and removes that line from the recorded destination. If
+cleanup fails, it keeps the state for a retry.
+
+Route `one` is Mac → b → HOST and route `two` is Mac → a → b → HOST. Each hop
+has its own user, port and host key. File-based scenarios use throwaway identities.
+Agent-only scenarios use `IdentityFile none` and a dedicated socket. The harness
+checks the effective SSH configuration with `ssh -G` before running scenarios.
+Stalls and refusals use rules inside bastion b or pause the containers.
+
+`check` takes the shared Omarchy lock and runs all scenarios by default. Use the
+same lock around manual setup and teardown. In `build/live-multihop/`,
+`summary.json` and `evidence.json` describe the current invocation, with a separate
+report for each scenario. A pending scripted resize gives the two-hop app
+scenario a pending status. Reports are sanitized and checked before writing.
+Sessions use `display_probe` from a separate Cargo target directory and the private
+SSH config named by `GLIFF_SSH_CONFIG`. Only builds with the `test-ssh-config`
+Cargo feature read that variable. Release
+builds reject a bridge with the hook.
+
+The GUI scenarios (`app-*`) need the Debug app built with the hook. They launch
+it through LaunchServices with `GliffDebugAutoConnect` and check the app log.
+
+```bash
+GLIFF_BRIDGE_FEATURES=test-ssh-config scripts/build-app.sh
+```
+
+`record-*` scenarios record real sessions over each route with the contract recorder
+(`build/live-multihop/streams/`); replay them natively with
+`TEST_RUNNER_GLIFF_LIVE_STREAMS=<abs .gliffstream paths joined by :> scripts/test-app.sh
+-only-testing:GliffMacTests/Dual420DecoderTests`.
+Requirements: Docker, Rust, Python 3, an Omarchy-like HOST reachable with IDENTITY and
+a gliff-server built by `scripts/live-host-check.sh`.
+
 ### Keyboard layout validation
 
 Task 09 derives supported printable XKB symbols from Apple's Unicode layout data,
