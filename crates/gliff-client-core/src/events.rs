@@ -7,6 +7,7 @@
 //! replay tests share one reader.
 
 use bytes::Bytes;
+use gliff_proto::clipboard::CHUNK;
 use gliff_proto::{
     is_incompatible, version_mismatch, ClipboardMsg, OutputInfo, ServerMsg, SessionInfo,
     PROTOCOL_VERSION,
@@ -86,6 +87,12 @@ pub enum SessionError {
     UnexpectedFirstMessage(&'static str),
     #[error("the server sent a second HelloAck")]
     RepeatedHelloAck,
+    /// Upstream's peers never send more than `CHUNK` bytes in one `Data`.
+    #[error("clipboard chunk of {0} bytes exceeds the limit")]
+    ClipboardChunk(u32),
+    /// More clipboard traffic queued than upstream's ack window allows.
+    #[error("the server sent more clipboard data than it was asked for")]
+    ClipboardOverload,
 }
 
 impl SessionError {
@@ -259,6 +266,9 @@ impl<S: AsyncRead + Unpin> ServerReader<S> {
             }));
         }
         let msg = match msg.into_clipboard() {
+            Ok(ClipboardMsg::Data { data_len, .. }) if data_len as usize > CHUNK => {
+                return Err(SessionError::ClipboardChunk(data_len));
+            }
             Ok(msg @ ClipboardMsg::Data { .. }) => {
                 self.pending = Some(Pending::Clipboard(msg));
                 return Ok(None);

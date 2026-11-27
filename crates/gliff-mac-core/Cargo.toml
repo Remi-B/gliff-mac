@@ -12,7 +12,7 @@ crate-type = ["rlib", "staticlib"]
 [dependencies]
 gliff-client-core.workspace = true
 gliff-proto.workspace = true
-rustix = { version = "1", features = ["process"] }
+rustix = { version = "1", features = ["fs", "process"] }
 tempfile = "3"
 thiserror.workspace = true
 tokio = { workspace = true, features = ["process", "io-util", "rt-multi-thread", "sync", "time"] }

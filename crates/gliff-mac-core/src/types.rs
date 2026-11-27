@@ -227,6 +227,10 @@ pub struct SessionStats {
     /// From a frame's arrival to its decode report, in microseconds.
     pub decode_delay_last_us: u64,
     pub decode_delay_max_us: u64,
+    /// Clipboard messages read and written, and payload bytes written.
+    pub clipboard_messages_received: u64,
+    pub clipboard_messages_sent: u64,
+    pub clipboard_bytes_sent: u64,
 }
 
 /// How a session ended. Delivered once, as the last callback.
@@ -306,9 +310,10 @@ impl From<SessionError> for GliffError {
                 reason: reason.to_owned(),
             },
             SessionError::Incompatible { code, message } => Self::Incompatible { code, message },
-            SessionError::UnexpectedFirstMessage(_) | SessionError::RepeatedHelloAck => {
-                Self::Protocol { message }
-            }
+            SessionError::UnexpectedFirstMessage(_)
+            | SessionError::RepeatedHelloAck
+            | SessionError::ClipboardChunk(_)
+            | SessionError::ClipboardOverload => Self::Protocol { message },
         }
     }
 }
@@ -561,6 +566,9 @@ impl From<core::Stats> for SessionStats {
             in_flight_frames: s.in_flight_frames,
             decode_delay_last_us: s.decode_delay_last_us,
             decode_delay_max_us: s.decode_delay_max_us,
+            clipboard_messages_received: s.clipboard_messages_received,
+            clipboard_messages_sent: s.clipboard_messages_sent,
+            clipboard_bytes_sent: s.clipboard_bytes_sent,
         }
     }
 }
