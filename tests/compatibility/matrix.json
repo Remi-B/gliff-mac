@@ -399,6 +399,18 @@
         "whitespace"
       ]
     },
-    "candidate": null
+    "candidate": {
+      "role": "candidate",
+      "relation": "upgrade",
+      "result": "unqualified",
+      "reason": "staged; required gates have not run",
+      "date": "2026-11-28T12:36:37Z",
+      "upstream": {
+        "sha": "9d93732ae3fd4319e071feeecf38ab2cfc19edfc",
+        "describe": "v0.4.3",
+        "previous_sha": "58c742452ded3f10a2ce61f60eb4845f18205e29",
+        "lockfile_sha256": "066f53c5e14a73453519af6a39ccb666e289e06ca9c12a043c5e52af5002e4d9"
+      }
+    }
   }
 }

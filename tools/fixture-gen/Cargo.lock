@@ -207,7 +207,7 @@ dependencies = [
 
 [[package]]
 name = "gliff-proto"
-version = "0.4.1"
+version = "0.4.3"
 dependencies = [
  "minicbor",
  "rayon",
@@ -216,7 +216,7 @@ dependencies = [
 
 [[package]]
 name = "gliff-sw"
-version = "0.4.1"
+version = "0.4.3"
 dependencies = [
  "gliff-proto",
  "openh264",
@@ -228,7 +228,7 @@ dependencies = [
 
 [[package]]
 name = "gliff-transport"
-version = "0.4.1"
+version = "0.4.3"
 dependencies = [
  "bytes",
  "gliff-proto",
