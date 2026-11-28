@@ -6,7 +6,7 @@ Updated on 2026-11-28. Each column lists its tasks in planned order.
 
 | Todo | In Progress | In Review | Done |
 | --- | --- | --- | --- |
-| `12` | — | `13` | `01` `02` `03` `04` `05` `06` `07` `08` `09` `10` `14` `11` |
+| — | — | `12` | `01` `02` `03` `04` `05` `06` `07` `08` `09` `10` `14` `11` `13` |
 
 Planning location: this specification/plan/task collection is versioned under
 `docs/`, alongside the application build/development documentation.
@@ -104,8 +104,8 @@ as the initial baseline, then validate each subsequent pin explicitly.
 ## Ordered tasks
 
 Each task has scope, dependencies, deliverables, and acceptance criteria in its
-folder. Tasks 01–11 and 14 are **merged**, with CPU Dual420 acceptance still blocked;
-task 13 is **in review** (scoped to internal packaging) and task 12 is **planned**. Task 14
+folder. Tasks 01–11, 13 and 14 are **merged**, with CPU Dual420 acceptance still blocked;
+task 13 is scoped to internal packaging and task 12 is **in review**. Task 14
 was added after task 10 and is listed where it is scheduled, before task 11. The order prioritizes repository ownership,
 compatibility, and build risks before UI breadth.
 
@@ -123,7 +123,7 @@ compatibility, and build risks before UI breadth.
 | 10 | [implement-displays-and-reconnection](10-implement-displays-and-reconnection/README.md) | 08, 09 | Mirror/headless modes, resize, reconnect and session cleanup — **merged** (#11): output selection, settled resize, liveness, bounded automatic reconnect, sleep/wake; live resize/mirror/kill/stall/drop/cycle checks passed; GUI resize accepted by the user; real sleep/wake acceptance pending |
 | 14 | [clean-up-orphan-monitors](14-clean-up-orphan-monitors/README.md) | 10 | Orphaned `gliff-<pid>` outputs detected after each connection and removed on confirmation (automatic setting off by default); outputs of running sessions never touched — **merged** (#13): bridge check/removal over a separate SSH command, sheet, Ignore and automatic setting; verified live on Omarchy with the unmodified server; a host without Hyprland is covered by tests only; upstream fix proposed separately |
 | 11 | [implement-shared-clipboard](11-implement-shared-clipboard/README.md) | 05, 06, 10 | On-demand text/image/file clipboard, cancellation and session isolation — **merged** (#14): upstream's transfer engine per session, owner-window offers, revocation, opt-out, sensitive filtering, checked file spool in the app cache, progress/cancel; live Mac↔Linux probe on Omarchy; pasting with real Mac applications pending the user's check |
-| 12 | [validate-performance-and-end-to-end](12-validate-performance-and-end-to-end/README.md) | 03, 08, 09, 10, 11 | Cross-platform acceptance, measured latency/memory/quality, and [real SSH multi-hop implementation/validation](12-validate-performance-and-end-to-end/ssh-multi-hop.md) |
+| 12 | [validate-performance-and-end-to-end](12-validate-performance-and-end-to-end/README.md) | 03, 08, 09, 10, 11 | Cross-platform acceptance, measured latency/memory/quality, and [real SSH multi-hop implementation/validation](12-validate-performance-and-end-to-end/ssh-multi-hop.md) — **In Review** for internal use. See the [dated report](12-validate-performance-and-end-to-end/report-2026-11-28.md) |
 | 13 | [package-and-release-macos](13-package-and-release-macos/README.md) | — (internal packaging) | Universal Release ZIP, local signing, checksum and provenance for internal use. Public distribution is deferred. Task 12 tracks broader acceptance separately. |
 
 Tasks 04 and 06 can progress alongside compatible work once their prerequisites

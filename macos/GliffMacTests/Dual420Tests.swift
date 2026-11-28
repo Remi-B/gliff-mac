@@ -149,6 +149,45 @@ import os
         #expect(dualPSNR > 45 && dualPSNR - singlePSNR > 10, "Dual420 \(dualPSNR) dB, Single420 \(singlePSNR) dB")
     }
 
+    /// Pixel-area reference for near-Nyquist text strokes. Bilinear samples
+    /// miss part of a source pixel when footprints straddle three columns.
+    @Test func fractionalMinificationPreservesStrokeCoverage() throws {
+        let (width, height) = (64, 48)
+        var source = ChromaReference.Yuv444(width: width, height: height)
+        for i in source.y.indices {
+            source.y[i] = (i % width).isMultiple(of: 2) ? 16 : 235
+            source.u[i] = 128
+            source.v[i] = 128
+        }
+        let (main, _) = ChromaReference.split(source)
+        let pixels = try #require(ChromaReference.pixelBuffer(main))
+        let frame = DecodedFrame(
+            pixelBuffer: pixels, geometry: FrameGeometry(width: width, height: height), color: .reference,
+            generation: 1, frameID: 1, ptsMicros: 0, aux: nil)
+        let renderer = try #require(VideoRenderer())
+        let exact = try #require(renderer.presentedPixels(frame, width: width, height: height))
+        #expect(exact.bgra == ChromaReference.bgra(source))
+
+        let targetWidth = 48
+        let sampled = try #require(renderer.presentedPixels(frame, width: targetWidth, height: 36))
+        let scale = Double(width) / Double(targetWidth)
+        var largestError = 0
+        for x in 0..<targetWidth {
+            let left = Double(x) * scale
+            let right = Double(x + 1) * scale
+            var coverage = 0.0
+            for column in Int(left)..<Int(right.rounded(.up)) where !column.isMultiple(of: 2) {
+                coverage += min(right, Double(column + 1)) - max(left, Double(column))
+            }
+            let expected = Int((coverage * 255 / scale).rounded())
+            for y in 0..<36 {
+                largestError = max(largestError, abs(Int(sampled.bgra[(y * targetWidth + x) * 4]) - expected))
+            }
+        }
+        print("presentation 64x48 to 48x36: area coverage max error \(largestError)/255")
+        #expect(largestError <= 1)
+    }
+
     /// GPU cost of the conversion and recombination passes at 1080p and 4K,
     /// recorded for task 12 (printed, not asserted: it depends on the Mac).
     @Test func recordsConversionCosts() throws {
@@ -696,41 +735,120 @@ enum ChromaTolerance {
     /// must match too.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["GLIFF_LIVE_STREAMS"] != nil))
     func recordedLiveStreamsDecodeNatively() async throws {
-        let paths = ProcessInfo.processInfo.environment["GLIFF_LIVE_STREAMS"]!.split(separator: ":").map(String.init)
-        let renderer = try #require(VideoRenderer())
+        let value = try #require(ProcessInfo.processInfo.environment["GLIFF_LIVE_STREAMS"])
+        let paths = value.split(separator: ":").map(String.init)
+        #expect(!paths.isEmpty)
+        let profile = ProcessInfo.processInfo.environment["GLIFF_PROFILE_REPLAY"] == "1"
         for path in paths {
             let url = URL(fileURLWithPath: path)
-            let items = try await VideoFixtures.items(stream: try Data(contentsOf: url))
+            let stream = try Data(contentsOf: url)
+            let items = try await VideoFixtures.items(stream: stream)
             let manifest = url.deletingPathExtension().appendingPathExtension("json")
             let hashes = FileManager.default.fileExists(atPath: manifest.path)
                 ? try VideoFixtures.referenceHashes(manifest: manifest) : [:]
+            let renderer = try #require(VideoRenderer())
             let log = ReportLog()
             let decoder = H264Decoder(display: VideoDisplay(), report: log.reporter)
+            defer { decoder.invalidateAndWait() }
             var dualFrames = 0
+            var decodeMicros: [Double] = []
+            var presentationMicros: [Double] = []
+            var payloadBytes = 0
             for item in items {
+                let submitted = ContinuousClock.now
                 decoder.handle(item)
                 guard let frame = item.frame else { continue }
                 decoder.waitUntilIdle()
+                decodeMicros.append(Self.micros(submitted.duration(to: .now)))
+                payloadBytes += frame.main.count + (frame.aux?.count ?? 0)
                 let picture = try #require(decoder.display.latest)
+                #expect(picture.frameID == frame.frameId)
                 let (width, height) = (picture.geometry.width, picture.geometry.height)
-                let cpu = picture.aux.map {
-                    ChromaReference.dualBGRA(main: picture.pixelBuffer, aux: $0, width: width, height: height)
-                } ?? referenceBGRA(picture.pixelBuffer, width: width, height: height)
-                var gpu = try #require(renderer.convertedPixels(picture))
-                for i in stride(from: 0, to: gpu.count, by: 4) { gpu.swapAt(i, i + 2) }
-                #expect(gpu == cpu, "\(url.lastPathComponent) frame \(frame.frameId)")
-                if let hash = hashes[frame.frameId] { #expect(sha256(gpu) == hash) }
+                let gpu = try #require(renderer.presentedPixels(picture, width: width, height: height))
+                if let hash = hashes[frame.frameId] {
+                    #expect(sha256(gpu.bgra) == hash, "\(url.lastPathComponent) frame \(frame.frameId)")
+                } else {
+                    let cpu = picture.aux.map {
+                        ChromaReference.dualBGRA(main: picture.pixelBuffer, aux: $0, width: width, height: height)
+                    } ?? referenceBGRA(picture.pixelBuffer, width: width, height: height)
+                    #expect(gpu.bgra == cpu, "\(url.lastPathComponent) frame \(frame.frameId)")
+                }
+                if profile {
+                    let scaled = try #require(renderer.presentedPixels(
+                        picture, width: width * 3 / 4, height: height * 3 / 4))
+                    presentationMicros.append(scaled.gpuMicros)
+                }
                 if picture.isFullChroma { dualFrames += 1 }
             }
-            decoder.invalidateAndWait()
             let diagnostics = decoder.display.diagnostics
+            try #require(!log.all.isEmpty, "no frames from \(url.lastPathComponent)")
             #expect(log.all.allSatisfy { $0.outcome == .decoded }, "\(url.lastPathComponent)")
+            #expect(hashes.isEmpty || hashes.count == log.all.count, "the whole manifest was replayed")
             print(
                 "live-replay \(url.lastPathComponent): \(log.all.count) frames, \(dualFrames) full chroma, "
                     + "\(hashes.count) manifest hashes, decoders \(diagnostics.decoderSessions), "
                     + "hardware \(String(describing: diagnostics.hardwareAccelerated)), "
                     + "completion max \(diagnostics.completionMicrosMax) us, picture bytes \(diagnostics.pictureBytes)")
+            if profile {
+                try await Self.profileReplay(stream, caseName: url.deletingPathExtension().lastPathComponent,
+                                             payloadBytes: payloadBytes, decodeMicros: decodeMicros,
+                                             presentationMicros: presentationMicros)
+            }
         }
+    }
+
+    private static func micros(_ duration: Duration) -> Double {
+        let value = duration.components
+        return Double(value.seconds) * 1e6 + Double(value.attoseconds) / 1e12
+    }
+
+    private static func quantiles(_ values: [Double]) -> [String: Double] {
+        let ordered = values.sorted()
+        return ["p50": 0.5, "p95": 0.95].mapValues { ordered[Int(ceil(Double(ordered.count) * $0)) - 1] }
+    }
+
+    private static func profileReplay(
+        _ stream: Data, caseName: String, payloadBytes: Int,
+        decodeMicros: [Double], presentationMicros: [Double]
+    ) async throws {
+        let session = try LiveSession(target: .replay(stream: stream), options: SessionOptions(chroma: LiveSession.chroma))
+        let display = try #require(session.videoDisplay)
+        let ended = OSAllocatedUnfairLock(initialState: (nil as SessionEnd?))
+        let first = OSAllocatedUnfairLock(initialState: (nil as ContinuousClock.Instant?))
+        defer { session.cancel() }
+        display.setObserver { first.withLock { if $0 == nil { $0 = .now } } }
+        var startedUsage = rusage()
+        getrusage(RUSAGE_SELF, &startedUsage)
+        let started = ContinuousClock.now
+        try session.start { event in
+            if case .ended(let end) = event { ended.withLock { $0 = end } }
+        }
+        try await waitUntil(timeout: .seconds(30)) { ended.withLock { $0 != nil } }
+        let elapsed = started.duration(to: .now)
+        let firstFrame = try #require(first.withLock { $0 })
+        let stats = session.stats
+        #expect(ended.withLock { $0 } == .closed)
+        #expect(stats.framesDelivered == UInt64(decodeMicros.count) && stats.framesFailed == 0)
+        #expect(stats.acksSent == stats.framesDelivered && stats.peakInFlightFrames <= 4)
+        var usage = rusage()
+        getrusage(RUSAGE_SELF, &usage)
+        func cpuMicros(_ sample: rusage) -> Int {
+            (sample.ru_utime.tv_sec + sample.ru_stime.tv_sec) * 1_000_000
+                + Int(sample.ru_utime.tv_usec) + Int(sample.ru_stime.tv_usec)
+        }
+        let metrics: [String: Any] = [
+            "case": caseName, "frames": stats.framesDelivered, "replay_payload_bytes": payloadBytes,
+            "replay_first_picture_us": micros(started.duration(to: firstFrame)),
+            "replay_elapsed_us": micros(elapsed),
+            "replay_process_cpu_us": cpuMicros(usage) - cpuMicros(startedUsage),
+            "bridge_max_decode_delay_us": stats.decodeDelayMaxUs,
+            "bridge_peak_frames": stats.peakInFlightFrames, "bridge_peak_bytes": stats.peakInFlightBytes,
+            "host_process_high_water_rss_bytes": usage.ru_maxrss,
+            "serial_native_decode_us": quantiles(decodeMicros),
+            "offscreen_75_percent_gpu_us": quantiles(presentationMicros),
+        ]
+        let json = try JSONSerialization.data(withJSONObject: metrics, options: [.sortedKeys])
+        print("replay-metrics \(String(decoding: json, as: UTF8.self))")
     }
 }
 
@@ -806,14 +924,16 @@ enum ChromaTolerance {
     }
 
     @Test func aMissingHalfExpiresOnce() {
-        let job = Self.job(1)
-        #expect(job.record(.main, .image(Self.buffer())) == nil)
-        guard case .expired(let missing)? = job.expire() else {
-            Issue.record("expected expiry")
-            return
+        for (present, absent) in [(FrameJob.Half.main, FrameJob.Half.aux), (.aux, .main)] {
+            let job = Self.job(1)
+            #expect(job.record(present, .image(Self.buffer())) == nil)
+            guard case .expired(let missing)? = job.expire() else {
+                Issue.record("expected expiry waiting for \(absent)")
+                continue
+            }
+            #expect(missing == [absent])
+            #expect(job.expire() == nil && job.record(absent, .image(Self.buffer())) == nil)
         }
-        #expect(missing == [.aux])
-        #expect(job.expire() == nil && job.record(.aux, .image(Self.buffer())) == nil)
         // Single420 completes with its main picture alone.
         guard case .decoded(_?, nil)? = Self.job(2, dual: false).record(.main, .image(Self.buffer())) else {
             Issue.record("Single420 completes with main")

@@ -4,7 +4,7 @@ use std::path::Path;
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use gliff_client_core::events::{ServerEvent, ServerReader};
 use gliff_client_core::video::{DecoderSupport, FrameDisposition};
@@ -20,6 +20,7 @@ use crate::{Opts, Result};
 struct Tee<R> {
     inner: R,
     copy: Arc<Mutex<Vec<u8>>>,
+    byte_limit: usize,
 }
 
 impl<R: AsyncRead + Unpin> AsyncRead for Tee<R> {
@@ -30,9 +31,13 @@ impl<R: AsyncRead + Unpin> AsyncRead for Tee<R> {
     ) -> Poll<std::io::Result<()>> {
         let before = buf.filled().len();
         let poll = Pin::new(&mut self.inner).poll_read(cx, buf);
-        if poll.is_ready() {
-            let new = buf.filled()[before..].to_vec();
-            self.copy.lock().unwrap().extend_from_slice(&new);
+        if matches!(&poll, Poll::Ready(Ok(()))) {
+            let new = &buf.filled()[before..];
+            let mut copy = self.copy.lock().unwrap();
+            if new.len() > self.byte_limit.saturating_sub(copy.len()) {
+                return Poll::Ready(Err(std::io::Error::other("capture byte limit reached")));
+            }
+            copy.extend_from_slice(new);
         }
         poll
     }
@@ -41,9 +46,24 @@ impl<R: AsyncRead + Unpin> AsyncRead for Tee<R> {
 pub async fn record(opts: &mut Opts) -> Result<()> {
     let chroma = opts.chroma()?;
     let frames: u64 = opts.require("--frames")?.parse()?;
+    let duration = opts.get("--duration").map(str::parse::<u64>).transpose()?;
+    if duration == Some(0) || frames == 0 {
+        return Err("frame and duration limits must be positive".into());
+    }
+    let timings = opts.optional_path("--timings");
+    let mut samples = Vec::new();
     let out = opts.path("--out")?;
     let resize_after: Option<u64> = opts.get("--resize-after").map(str::parse).transpose()?;
     let resize = opts.get("--resize").map(parse_size).transpose()?;
+    let started = Instant::now();
+    let deadline = duration
+        .map(|seconds| {
+            started
+                .checked_add(Duration::from_secs(seconds))
+                .ok_or("duration overflows the clock")
+        })
+        .transpose()?
+        .map(tokio::time::Instant::from_std);
     let (mut child, stdin, stdout) = if let Some(host) = opts.get("--ssh") {
         let mut target = SshTarget::new(host);
         target.ssh_args = opts.all("--ssh-arg");
@@ -69,6 +89,7 @@ pub async fn record(opts: &mut Opts) -> Result<()> {
         Tee {
             inner: stdout,
             copy: copy.clone(),
+            byte_limit: 256 << 20,
         },
         DecoderSupport::h264(&[chroma]),
     );
@@ -88,8 +109,17 @@ pub async fn record(opts: &mut Opts) -> Result<()> {
         .await?;
     let mut decoder: Option<gliff_sw::Decoder> = None;
     let mut seen = 0u64;
+    let mut wire_frames = 0u64;
     while seen < frames {
-        match reader.next_event().await? {
+        let event = if let Some(deadline) = deadline {
+            match tokio::time::timeout_at(deadline, reader.next_event()).await {
+                Ok(event) => event?,
+                Err(_) => break,
+            }
+        } else {
+            reader.next_event().await?
+        };
+        match event {
             ServerEvent::Ping { t } => writer.write_msg(&ClientMsg::Pong { t }).await?,
             ServerEvent::Config(c) => {
                 eprintln!(
@@ -101,10 +131,20 @@ pub async fn record(opts: &mut Opts) -> Result<()> {
                 }
             }
             ServerEvent::Frame(FrameDisposition::Decode(f)) => {
+                let arrived = started.elapsed();
                 // Ack after decoding, like the upstream client, so the
                 // server paces this capture as it would a real viewer.
                 if let Some(d) = decoder.as_mut() {
                     d.decode(&f.main, f.aux.as_deref().unwrap_or_default())?;
+                }
+                if timings.is_some() {
+                    samples.push(serde_json::json!({
+                        "frame_id": f.frame_id,
+                        "received_ms": arrived.as_secs_f64() * 1e3,
+                        "reference_decode_ms": (started.elapsed() - arrived).as_secs_f64() * 1e3,
+                        "payload_bytes": f.main.len() + f.aux.as_ref().map_or(0, |aux| aux.len()),
+                        "keyframe": f.keyframe,
+                    }));
                 }
                 writer
                     .write_msg(&ClientMsg::FrameAck {
@@ -113,6 +153,7 @@ pub async fn record(opts: &mut Opts) -> Result<()> {
                     })
                     .await?;
                 seen += 1;
+                wire_frames += 1;
                 if Some(seen) == resize_after {
                     if let Some((width, height)) = resize {
                         writer
@@ -135,6 +176,7 @@ pub async fn record(opts: &mut Opts) -> Result<()> {
                         decoded_at_ms: now_ms(),
                     })
                     .await?;
+                wire_frames += 1;
                 if request_keyframe {
                     writer.write_msg(&ClientMsg::RequestKeyframe).await?;
                 }
@@ -147,10 +189,32 @@ pub async fn record(opts: &mut Opts) -> Result<()> {
     }
     let _ = writer.write_msg(&ClientMsg::Bye).await;
     drop(writer);
-    let _ = child.start_kill();
-    let raw = copy.lock().unwrap().clone();
-    let cut = complete_messages(&raw, frames);
+    // Let the remote command tear down its temporary output after Bye.
+    if duration.is_some() {
+        match tokio::time::timeout(Duration::from_secs(5), child.wait()).await {
+            Ok(status) => {
+                if !status?.success() {
+                    return Err("capture command failed".into());
+                }
+            }
+            Err(_) => {
+                // Never leave the ssh child behind when the remote side hangs.
+                let _ = child.kill().await;
+                return Err("capture command did not exit within 5 s after Bye".into());
+            }
+        }
+    } else {
+        let _ = child.kill().await;
+    }
+    if seen == 0 {
+        return Err("capture produced no decodable frames".into());
+    }
+    let raw = std::mem::take(&mut *copy.lock().unwrap());
+    let cut = complete_messages(&raw, wire_frames);
     tokio::fs::write(&out, &raw[..cut]).await?;
+    if let Some(path) = timings {
+        tokio::fs::write(path, serde_json::to_vec_pretty(&samples)?).await?;
+    }
     eprintln!("recorded {seen} frames, {cut} bytes to {}", out.display());
     Ok(())
 }

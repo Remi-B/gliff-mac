@@ -15,7 +15,7 @@ use gliff_client_core::clipboard::{
     self, ClipboardConfig, ClipboardHandle, Command, Event, FetchError, FetchKind, FetchResult,
 };
 use gliff_client_core::session::{
-    self, Control, Delivery, FrameBudget, InputCommand, SessionConfig,
+    self, Control, Delivery, FrameBudget, FrameOutcome, InputCommand, SessionConfig,
 };
 use gliff_client_core::video::DecoderSupport;
 use gliff_proto::clipboard::{CHUNK, TEXT_MIMES};
@@ -97,6 +97,7 @@ struct Harness {
     raw: mpsc::UnboundedSender<(ServerMsg, Bytes)>,
     seen: Rc<RefCell<Vec<Seen>>>,
     control: Arc<Control>,
+    deliveries: mpsc::Receiver<Delivery>,
     session: tokio::task::JoinHandle<
         Result<session::SessionEnd, gliff_client_core::events::SessionError>,
     >,
@@ -205,8 +206,7 @@ fn start(enabled: bool, tweak: impl FnOnce(&mut ClipboardConfig)) -> Harness {
         tokio::task::spawn_local(clipboard::run(config, link, commands, counters, move |e| {
             let _ = events_tx.send(e);
         }));
-    let (deliveries, mut deliveries_rx) = mpsc::channel::<Delivery>(32);
-    tokio::task::spawn_local(async move { while deliveries_rx.recv().await.is_some() {} });
+    let (deliveries, deliveries_rx) = mpsc::channel::<Delivery>(32);
     let (rd, wr) = tokio::io::split(client_io);
     let session = tokio::task::spawn_local(session::run(
         rd,
@@ -229,6 +229,7 @@ fn start(enabled: bool, tweak: impl FnOnce(&mut ClipboardConfig)) -> Harness {
         raw,
         seen,
         control,
+        deliveries: deliveries_rx,
         session,
         engine,
         spool_dir,
@@ -1484,8 +1485,20 @@ fn opt_out_sends_no_offers_or_bodies() {
     });
 }
 
+async fn next_frame(deliveries: &mut mpsc::Receiver<Delivery>) -> u64 {
+    tokio::time::timeout(WAIT, async {
+        loop {
+            if let Delivery::Frame(frame) = deliveries.recv().await.expect("session ended") {
+                return frame.frame_id;
+            }
+        }
+    })
+    .await
+    .expect("video waited behind the clipboard")
+}
+
 #[test]
-fn clipboard_traffic_does_not_hold_back_input() {
+fn clipboard_backpressure_preserves_video_and_input_then_cancels() {
     run(async {
         let mut h = start(true, |_| {});
         h.offer_local(1, &["image/png"], vec![]);
@@ -1511,28 +1524,99 @@ fn clipboard_traffic_does_not_hold_back_input() {
                 data: Some(pattern(16 * CHUNK, 1)),
             })
             .unwrap();
-        tokio::time::sleep(Duration::from_millis(200)).await;
+        tokio::time::timeout(WAIT, async {
+            while !h
+                .seen
+                .borrow()
+                .iter()
+                .any(|s| matches!(s, Seen::Clip(ClipboardMsg::Data { .. })))
+            {
+                tokio::task::yield_now().await;
+            }
+        })
+        .await
+        .expect("the clipboard became active");
+        h.raw
+            .send((
+                ServerMsg::StreamConfig {
+                    codec: gliff_proto::Codec::H264,
+                    chroma: gliff_proto::ChromaMode::Single420,
+                    pipeline: None,
+                    width: 64,
+                    height: 64,
+                    scale_milli: 1000,
+                    extradata: vec![],
+                    aux_extradata: None,
+                    view_width: 64,
+                    view_height: 64,
+                    fps_cap: 60,
+                },
+                Bytes::new(),
+            ))
+            .unwrap();
+        // Annex B headers are enough for this transport test. Hold the
+        // first four leases to fill the default native frame window.
+        const IDR: &[u8] = &[0, 0, 1, 0x67, 1, 0, 0, 1, 0x68, 2, 0, 0, 1, 0x65, 3];
+        for frame_id in 0..5 {
+            h.raw
+                .send((
+                    ServerMsg::VideoFrame {
+                        frame_id,
+                        pts_us: frame_id * 1_000,
+                        keyframe: true,
+                        damage: vec![],
+                        data_len: IDR.len() as u32,
+                        aux_len: 0,
+                    },
+                    Bytes::from_static(IDR),
+                ))
+                .unwrap();
+        }
+        for expected in 0..4 {
+            assert_eq!(next_frame(&mut h.deliveries).await, expected);
+        }
+        assert_eq!(h.control.stats().in_flight_frames, 4);
+        // Give the session task a chance to deliver a fifth frame before
+        // asserting that the frame window holds it back.
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        assert!(h.deliveries.try_recv().is_err());
         h.control
             .send_input(InputCommand::Key {
                 keycode: 30,
                 pressed: true,
             })
             .unwrap();
-        tokio::time::sleep(Duration::from_millis(200)).await;
-        let seen = h.seen.borrow().clone();
+        h.control.report(0, FrameOutcome::Decoded).unwrap();
+        assert_eq!(next_frame(&mut h.deliveries).await, 4);
+        assert_eq!(h.control.stats().acks_sent, 1);
+        assert_eq!(h.control.stats().peak_in_flight_frames, 4);
+        assert_eq!(
+            h.control.stats().peak_in_flight_bytes,
+            (4 * IDR.len()) as u64
+        );
+        let seen = tokio::time::timeout(WAIT, async {
+            loop {
+                if h.seen.borrow().contains(&Seen::Key) {
+                    break h.seen.borrow().clone();
+                }
+                tokio::task::yield_now().await;
+            }
+        })
+        .await
+        .expect("input waited behind the clipboard");
         let chunks = seen
             .iter()
             .filter(|s| matches!(s, Seen::Clip(ClipboardMsg::Data { .. })))
             .count();
         assert!(
-            seen.contains(&Seen::Key),
-            "input waited behind the clipboard"
-        );
-        assert!(
             chunks < 16,
             "the window did not bound the transfer ({chunks} chunks)"
         );
-        h.end().await;
+        let control = h.control.clone();
+        let (_, spool) = h.end().await;
+        assert!(!control.is_running());
+        assert_eq!(control.stats().in_flight_frames, 0);
+        assert!(!spool.exists());
     });
 }
 

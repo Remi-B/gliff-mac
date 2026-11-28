@@ -1,0 +1,1073 @@
+{
+ "gate": "ssh-multi-hop",
+ "status": "partial",
+ "date": "2026-11-28",
+ "note": "The top-level provenance and native replay log describe the initial run. CLI scenario results come from the review run and targeted retries. Native app entries are pending rerun. Evidence contains scenario metadata.",
+ "provenance": {
+  "date": "2026-11-27T23:47:04Z",
+  "client": {
+   "source_sha": "f1f7968e6f703307d73567a929ce815b8148ada4",
+   "dirty": true,
+   "os": "Darwin 27.0.1",
+   "arch": "arm64",
+   "openssh": "OpenSSH_10.3p1, LibreSSL 3.3.6"
+  },
+  "bastions": {
+   "runtime": "Docker 29.9.3",
+   "image": "alpine 3.22",
+   "openssh": "OpenSSH_10.0p2, OpenSSL 3.5.9 29 Sep 2026"
+  },
+  "destination": {
+   "upstream_sha": "58c742452ded3f10a2ce61f60eb4845f18205e29",
+   "openssh": "OpenSSH_10.6p1, OpenSSL 3.6.5 29 Sep 2026",
+   "kernel": "Linux 7.2.11-arch1-Watanare-T2-1-t2 x86_64",
+   "hyprland": "v0.56.2"
+  }
+ },
+ "topology": {
+  "one": "Mac -> bastion b (container, user beta, port 22202) -> destination sshd (port 22)",
+  "two": "Mac -> bastion a (container, user alpha, port 22201) -> bastion b (22202) -> destination sshd (22)",
+  "limits": "a may only open b, b may only open the destination; distinct user, port, identity and host key per hop; strict known_hosts, BatchMode, private SSH config"
+ },
+ "summary": {
+  "scenarios": 40,
+  "passed": 34,
+  "intermittent": 2,
+  "pending_rerun": 4,
+  "credential_scan_clean": true
+ },
+ "scenarios": {
+  "route-one-resize": {
+   "route": "one",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:01:30Z",
+   "description": "One bastion: stream, resize series, pong/ack pacing.",
+   "end": {
+    "kind": "cancelled"
+   },
+   "resize_ms": [
+    1033,
+    84,
+    101,
+    127,
+    89
+   ],
+   "stats": {
+    "frames": 3,
+    "acks": 3,
+    "pongs": 1,
+    "pings": 0,
+    "inputs": 5,
+    "peak_in_flight": 1,
+    "decode_delay_max_us": 81
+   },
+   "chroma": "Dual420",
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "route-two-resize": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:01:33Z",
+   "description": "Two bastions: stream, resize series, pong/ack pacing.",
+   "end": {
+    "kind": "cancelled"
+   },
+   "resize_ms": [
+    181,
+    229,
+    270,
+    86,
+    100
+   ],
+   "stats": {
+    "frames": 2,
+    "acks": 2,
+    "pongs": 1,
+    "pings": 0,
+    "inputs": 5,
+    "peak_in_flight": 1,
+    "decode_delay_max_us": 47
+   },
+   "chroma": "Dual420",
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "route-two-agent": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:01:35Z",
+   "description": "Two bastions, authentication by an ssh-agent only (no identity files), then disconnect.",
+   "end": {
+    "kind": "cancelled"
+   },
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "route-two-cycles": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:01:40Z",
+   "description": "Ten connect/stop cycles through two bastions.",
+   "cycles": 10,
+   "max_teardown_ms": 14,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "route-one-cycles": {
+   "route": "one",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:01:50Z",
+   "description": "Five connect/stop cycles through one bastion.",
+   "cycles": 5,
+   "max_teardown_ms": 14,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "route-two-disconnect": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:01:54Z",
+   "description": "Stream for 6 s, then the user disconnects.",
+   "end": {
+    "kind": "cancelled"
+   },
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "unknown-host-key-a": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:02:03Z",
+   "description": "First hop's host key is not in known_hosts.",
+   "end": {
+    "kind": "failed",
+    "class": "setup"
+   },
+   "failed_after_ms": 36,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "unknown-host-key-b": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:02:04Z",
+   "description": "Second hop's host key (seen through the first) is unknown.",
+   "end": {
+    "kind": "failed",
+    "class": "setup"
+   },
+   "failed_after_ms": 108,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "unknown-host-key-dest": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:02:05Z",
+   "description": "The destination's host key is unknown.",
+   "end": {
+    "kind": "failed",
+    "class": "setup"
+   },
+   "failed_after_ms": 199,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "changed-host-key-a": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:02:05Z",
+   "description": "First hop's host key changed.",
+   "end": {
+    "kind": "failed",
+    "class": "setup"
+   },
+   "failed_after_ms": 40,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "changed-host-key-b": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:02:06Z",
+   "description": "Second hop's host key changed.",
+   "end": {
+    "kind": "failed",
+    "class": "setup"
+   },
+   "failed_after_ms": 115,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "changed-host-key-dest": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:02:07Z",
+   "description": "The destination's host key changed.",
+   "end": {
+    "kind": "failed",
+    "class": "setup"
+   },
+   "failed_after_ms": 195,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "rejected-key-a": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:02:08Z",
+   "description": "First hop rejects the identity.",
+   "end": {
+    "kind": "failed",
+    "class": "setup"
+   },
+   "failed_after_ms": 51,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "rejected-key-b": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:02:09Z",
+   "description": "Second hop rejects the identity.",
+   "end": {
+    "kind": "failed",
+    "class": "setup"
+   },
+   "failed_after_ms": 128,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "rejected-key-dest": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:02:09Z",
+   "description": "The destination rejects the identity (identity passed as -i).",
+   "end": {
+    "kind": "failed",
+    "class": "setup"
+   },
+   "failed_after_ms": 238,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "no-agent": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:02:10Z",
+   "description": "No identity file and an unreachable agent socket.",
+   "end": {
+    "kind": "failed",
+    "class": "setup"
+   },
+   "failed_after_ms": 42,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "hop-isolation": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:04:41Z",
+   "description": "A bastion may only open the next hop: the destination is not reachable around the chain (a jump host's refusal is a setup error, not retried).",
+   "end": {
+    "kind": "failed",
+    "class": "setup"
+   },
+   "failed_after_ms": 287,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "record-one-single420": {
+   "route": "one",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:02:11Z",
+   "description": "Record single420 frames and a client Resize through the route; decode with the reference decoder.",
+   "configs": [
+    {
+     "chroma": "Single420",
+     "pipeline": "cpu",
+     "width": 1920,
+     "height": 1080
+    },
+    {
+     "chroma": "Single420",
+     "pipeline": "cpu",
+     "width": 1280,
+     "height": 800
+    }
+   ],
+   "stream_sha256": "50f383a5ca8bab32cf97d0b183730b2e46e46ee159c6445c8f88f4cd44ee556b",
+   "recorder_exit_code": 0,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "record-one-dual420": {
+   "route": "one",
+   "status": "intermittent",
+   "ran_at": "2026-11-28T04:02:14Z",
+   "description": "Record dual420 frames and a client Resize through the route; decode with the reference decoder.",
+   "configs": [],
+   "stream_sha256": null,
+   "recorder_exit_code": 1,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": false,
+   "attempts": [
+    {
+     "status": "passed",
+     "ran_at": "2026-11-28T03:59:46Z",
+     "recorder_exit_code": 0
+    },
+    {
+     "status": "failed",
+     "ran_at": "2026-11-28T04:02:14Z",
+     "recorder_exit_code": 1
+    },
+    {
+     "status": "failed",
+     "ran_at": "2026-11-28T04:04:42Z",
+     "recorder_exit_code": 1
+    }
+   ],
+   "last_successful_capture": {
+    "ran_at": "2026-11-28T03:59:46Z",
+    "configs": [
+     {
+      "chroma": "Dual420",
+      "pipeline": "cpu",
+      "width": 1920,
+      "height": 1080
+     },
+     {
+      "chroma": "Dual420",
+      "pipeline": "cpu",
+      "width": 1280,
+      "height": 800
+     }
+    ],
+    "stream_sha256": "10fc0f8207ea6120c53a54dada0d5a7da4dbdf90899241c0112ac57a5a217bf4"
+   }
+  },
+  "record-two-single420": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:02:17Z",
+   "description": "Record single420 frames and a client Resize through the route; decode with the reference decoder.",
+   "configs": [
+    {
+     "chroma": "Single420",
+     "pipeline": "cpu",
+     "width": 1920,
+     "height": 1080
+    },
+    {
+     "chroma": "Single420",
+     "pipeline": "cpu",
+     "width": 1280,
+     "height": 800
+    }
+   ],
+   "stream_sha256": "23bb1baa55fdca836ab549519acd3f704354d0558492d10e18e5c97587d0941e",
+   "recorder_exit_code": 0,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "record-two-dual420": {
+   "route": "two",
+   "status": "intermittent",
+   "ran_at": "2026-11-28T04:02:20Z",
+   "description": "Record dual420 frames and a client Resize through the route; decode with the reference decoder.",
+   "configs": [],
+   "stream_sha256": null,
+   "recorder_exit_code": 1,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": false,
+   "attempts": [
+    {
+     "status": "passed",
+     "ran_at": "2026-11-28T03:59:52Z",
+     "recorder_exit_code": 0
+    },
+    {
+     "status": "failed",
+     "ran_at": "2026-11-28T04:02:20Z",
+     "recorder_exit_code": 1
+    },
+    {
+     "status": "passed",
+     "ran_at": "2026-11-28T04:04:44Z",
+     "recorder_exit_code": 0
+    }
+   ],
+   "last_successful_capture": {
+    "ran_at": "2026-11-28T04:04:44Z",
+    "configs": [
+     {
+      "chroma": "Dual420",
+      "pipeline": "cpu",
+      "width": 1920,
+      "height": 1080
+     },
+     {
+      "chroma": "Dual420",
+      "pipeline": "cpu",
+      "width": 1280,
+      "height": 800
+     }
+    ],
+    "stream_sha256": "e49adbe47c53fd770e5fc40e5a61ffe9a29063272894800e92332b88695fc9e3"
+   }
+  },
+  "app-one-hop": {
+   "route": "one",
+   "passed": false,
+   "description": "The native app (Finder-style launch, Debug build with the test hook) connects through the route; quits cleanly.",
+   "initial_observation": {
+    "app": {
+     "upstream_aux_keyframe_failures": 0,
+     "streaming_after_s": 3.8
+    },
+    "leftovers_after": {
+     "local_ssh": 0,
+     "bastion_sessions": {
+      "gliff-mh-a": 0,
+      "gliff-mh-b": 0
+     },
+     "servers": 0,
+     "outputs": 0
+    }
+   },
+   "status": "pending-rerun",
+   "pending_reason": "Run the native app with the verified destination host key in an available GUI session."
+  },
+  "app-two-hop": {
+   "route": "two",
+   "passed": false,
+   "description": "The native app (Finder-style launch, Debug build with the test hook) connects through the route; quits cleanly; survives a link loss by reconnecting automatically; follows a window resize.",
+   "initial_observation": {
+    "app": {
+     "upstream_aux_keyframe_failures": 0,
+     "streaming_after_s": 3.0
+    },
+    "leftovers_after": {
+     "local_ssh": 0,
+     "bastion_sessions": {
+      "gliff-mh-a": 0,
+      "gliff-mh-b": 0
+     },
+     "servers": 0,
+     "outputs": 0
+    }
+   },
+   "status": "pending-rerun",
+   "pending_reason": "Run the native app with the verified destination host key in an available GUI session.",
+   "reconnect": {
+    "status": "pending-rerun",
+    "reason": "Requires a new session after the timed fault and restoration."
+   },
+   "scripted_resize": {
+    "status": "pending",
+    "reason": "Requires macOS Accessibility permission for UI scripting."
+   }
+  },
+  "app-two-hop-relaunch": {
+   "route": "two",
+   "passed": false,
+   "description": "The native app (Finder-style launch, Debug build with the test hook) connects through the route; quits cleanly.",
+   "initial_observation": {
+    "app": {
+     "upstream_aux_keyframe_failures": 0,
+     "streaming_after_s": 3.0
+    },
+    "leftovers_after": {
+     "local_ssh": 0,
+     "bastion_sessions": {
+      "gliff-mh-a": 0,
+      "gliff-mh-b": 0
+     },
+     "servers": 0,
+     "outputs": 0
+    }
+   },
+   "status": "pending-rerun",
+   "pending_reason": "Run the native app with the verified destination host key in an available GUI session."
+  },
+  "app-one-hop-relaunch": {
+   "route": "one",
+   "passed": false,
+   "description": "The native app (Finder-style launch, Debug build with the test hook) connects through the route; quits cleanly.",
+   "initial_observation": {
+    "app": {
+     "upstream_aux_keyframe_failures": 0,
+     "streaming_after_s": 3.0
+    },
+    "leftovers_after": {
+     "local_ssh": 0,
+     "bastion_sessions": {
+      "gliff-mh-a": 0,
+      "gliff-mh-b": 0
+     },
+     "servers": 0,
+     "outputs": 0
+    }
+   },
+   "status": "pending-rerun",
+   "pending_reason": "Run the native app with the verified destination host key in an available GUI session."
+  },
+  "stalled-a": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:02:24Z",
+   "description": "Hop a accepts the connection and never answers (destination: its packets are dropped in bastion b).",
+   "end": {
+    "kind": "failed",
+    "class": "transport"
+   },
+   "failed_after_ms": 10033,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "down-a": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:02:34Z",
+   "description": "Hop a refuses connections.",
+   "end": {
+    "kind": "failed",
+    "class": "transport"
+   },
+   "failed_after_ms": 27,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "stalled-b": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:02:36Z",
+   "description": "Hop b accepts the connection and never answers (destination: its packets are dropped in bastion b).",
+   "end": {
+    "kind": "failed",
+    "class": "transport"
+   },
+   "failed_after_ms": 10032,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "down-b": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:02:47Z",
+   "description": "Hop b refuses connections.",
+   "end": {
+    "kind": "failed",
+    "class": "transport"
+   },
+   "failed_after_ms": 95,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "stalled-dest": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:02:49Z",
+   "description": "Hop dest accepts the connection and never answers (destination: its packets are dropped in bastion b).",
+   "end": {
+    "kind": "failed",
+    "class": "transport"
+   },
+   "failed_after_ms": 10019,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "down-dest": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:03:00Z",
+   "description": "Hop dest refuses connections.",
+   "end": {
+    "kind": "failed",
+    "class": "transport"
+   },
+   "failed_after_ms": 167,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "cancel-stalled-a": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:03:00Z",
+   "description": "Cancel 600 ms after start while hop a is stalled (plain: during the handshake or the first frames).",
+   "end": {
+    "kind": "cancelled"
+   },
+   "teardown_ms": 12,
+   "ssh_processes_before_cancel": 3,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "cancel-stalled-b": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:03:02Z",
+   "description": "Cancel 3000 ms after start while hop b is stalled (plain: during the handshake or the first frames).",
+   "end": {
+    "kind": "cancelled"
+   },
+   "teardown_ms": 11,
+   "ssh_processes_before_cancel": 3,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "cancel-stalled-dest": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:03:05Z",
+   "description": "Cancel 4000 ms after start while hop dest is stalled (plain: during the handshake or the first frames).",
+   "end": {
+    "kind": "cancelled"
+   },
+   "teardown_ms": 13,
+   "ssh_processes_before_cancel": 3,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "cancel-handshake-300": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:03:10Z",
+   "description": "Cancel 300 ms after start mid-handshake (plain: during the handshake or the first frames).",
+   "end": {
+    "kind": "cancelled"
+   },
+   "teardown_ms": 12,
+   "ssh_processes_before_cancel": 3,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "cancel-handshake-900": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:03:11Z",
+   "description": "Cancel 900 ms after start mid-handshake (plain: during the handshake or the first frames).",
+   "end": {
+    "kind": "cancelled"
+   },
+   "teardown_ms": 14,
+   "ssh_processes_before_cancel": 0,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "cancel-handshake-1500": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:03:14Z",
+   "description": "Cancel 1500 ms after start mid-handshake (plain: during the handshake or the first frames).",
+   "end": {
+    "kind": "cancelled"
+   },
+   "teardown_ms": 13,
+   "ssh_processes_before_cancel": 3,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true
+  },
+  "link-loss-a": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:03:16Z",
+   "description": "Hop a stops answering while streaming, then returns; a new session streams.",
+   "end": {
+    "kind": "failed",
+    "class": "transport"
+   },
+   "loss_detected_after_ms": 15202,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true,
+   "reconnect_streamed": true
+  },
+  "link-loss-b": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:03:39Z",
+   "description": "Hop b stops answering while streaming, then returns; a new session streams.",
+   "end": {
+    "kind": "failed",
+    "class": "transport"
+   },
+   "loss_detected_after_ms": 15163,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true,
+   "reconnect_streamed": true
+  },
+  "link-loss-dest": {
+   "route": "two",
+   "status": "passed",
+   "ran_at": "2026-11-28T04:04:01Z",
+   "description": "Hop dest stops answering while streaming, then returns; a new session streams.",
+   "end": {
+    "kind": "failed",
+    "class": "transport"
+   },
+   "loss_detected_after_ms": 16127,
+   "leftovers_after": {
+    "local_ssh": 0,
+    "bastion_sessions": {
+     "bastion-a": 0,
+     "bastion-b": 0
+    },
+    "servers": 0,
+    "outputs": 0
+   },
+   "passed": true,
+   "reconnect_streamed": true
+  }
+ },
+ "native_replay_log": [
+  "live-replay record-one-single420.gliffstream: 4 frames, 0 full chroma, 4 manifest hashes, hardware true",
+  "live-replay record-two-single420.gliffstream: 4 frames, 0 full chroma, 4 manifest hashes, hardware true",
+  "live-replay record-one-dual420.gliffstream: 4 frames, 4 full chroma, 4 manifest hashes, hardware true",
+  "live-replay record-two-dual420.gliffstream: 4 frames, 4 full chroma, 4 manifest hashes, hardware true"
+ ],
+ "observed_not_route_specific": {
+  "issue": "CPU Dual420: a keyframe whose aux stream has only non-IDR slices after a client Resize (docs/upstream-issues/dual420-aux-keyframe-not-idr.md)",
+  "app_launches": "3 failures in about 40 app launches, including 1 of 8 direct launches without any bastion; recorder: 3 of 3 runs at 1800x1120",
+  "harness": "counts and relaunches (upstream_aux_keyframe_failures)"
+ },
+ "pending": [
+  "Finder-launched app authenticating through the user's real GUI agent (1Password) over a route: needs the user's approval prompt",
+  "Native app routes, timed reconnection and scripted window resize pending rerun in an available GUI session.",
+  "Intel Mac, other macOS versions and GPU-encoder routes (recordings used --video cpu; the probe and app sessions used --video auto)",
+  "Real remote bastions on other hosts/networks (bastions are containers on the Mac); latency-shaped links"
+ ],
+ "review_rerun": {
+  "provenance": {
+   "date": "2026-11-28T04:04:26Z",
+   "client": {
+    "source_sha": "59a8732cb9f21e8ce967cecd858771477cfd5584",
+    "dirty": true,
+    "os": "Darwin 27.0.1",
+    "arch": "arm64",
+    "openssh": "OpenSSH_10.3p1, LibreSSL 3.3.6"
+   },
+   "bastions": {
+    "runtime": "Docker 29.9.3",
+    "image": "alpine 3.22",
+    "openssh": "OpenSSH_10.0p2, OpenSSL 3.5.9 29 Sep 2026"
+   },
+   "destination": {
+    "upstream_sha": "58c742452ded3f10a2ce61f60eb4845f18205e29",
+    "openssh": "OpenSSH_10.6p1, OpenSSL 3.6.5 29 Sep 2026",
+    "kernel": "Linux 7.2.11-arch1-Watanare-T2-1-t2 x86_64",
+    "hyprland": "v0.56.2"
+   }
+  },
+  "targeted_retry_provenance": {
+   "date": "2026-11-28T04:04:47Z",
+   "client": {
+    "source_sha": "59a8732cb9f21e8ce967cecd858771477cfd5584",
+    "dirty": true,
+    "os": "Darwin 27.0.1",
+    "arch": "arm64",
+    "openssh": "OpenSSH_10.3p1, LibreSSL 3.3.6"
+   },
+   "bastions": {
+    "runtime": "Docker 29.9.3",
+    "image": "alpine 3.22",
+    "openssh": "OpenSSH_10.0p2, OpenSSL 3.5.9 29 Sep 2026"
+   },
+   "destination": {
+    "upstream_sha": "58c742452ded3f10a2ce61f60eb4845f18205e29",
+    "openssh": "OpenSSH_10.6p1, OpenSSL 3.6.5 29 Sep 2026",
+    "kernel": "Linux 7.2.11-arch1-Watanare-T2-1-t2 x86_64",
+    "hyprland": "v0.56.2"
+   }
+  },
+  "headless_synthetic_content": true,
+  "teardown_completed": true,
+  "local_gate": {
+   "passed": 21,
+   "failed": 0,
+   "unavailable": 4
+  },
+  "release_rejected_test_bridge": true
+ }
+}

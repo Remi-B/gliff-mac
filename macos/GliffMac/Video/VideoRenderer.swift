@@ -18,7 +18,8 @@ import os
 ///      per pixel (`gliff-sw` `yuv444_to_bgra`).
 /// 2. Presentation, on every new picture and resize: the RGB texture is
 ///    fitted into the drawable (`FrameGeometry.fit`), letterboxed in black,
-///    with nearest sampling at exactly 1:1 and linear sampling otherwise.
+///    with nearest sampling at 1:1, pixel-area averaging for reductions
+///    up to 2:1 per axis, and linear sampling at other scales.
 ///
 /// Shaders compile from source at start-up, so the build needs no Metal
 /// toolchain. Main actor: the surface draws from AppKit layout and from the
@@ -114,8 +115,23 @@ final class VideoRenderer {
         guard let drawable = nextDrawable(layer), let commands = queue.makeCommandBuffer() else { return false }
         let picture = frame.flatMap { texture(for: $0, commands) }
         if frame != nil && picture == nil { return false }
+        guard encodePresentation(picture, target: drawable.texture, size: size, commands: commands) else {
+            return false
+        }
+        commands.present(drawable)
+        if let frame, let picture { cache(frame, picture: picture, commands: commands) }
+        Self.releaseSubmission(submissions, after: commands)
+        committed = true
+        commands.commit()
+        return true
+    }
+
+    private func encodePresentation(
+        _ picture: (texture: any MTLTexture, geometry: FrameGeometry)?,
+        target: any MTLTexture, size: CGSize, commands: any MTLCommandBuffer
+    ) -> Bool {
         let pass = MTLRenderPassDescriptor()
-        pass.colorAttachments[0].texture = drawable.texture
+        pass.colorAttachments[0].texture = target
         pass.colorAttachments[0].loadAction = .clear
         pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
         pass.colorAttachments[0].storeAction = .store
@@ -130,15 +146,43 @@ final class VideoRenderer {
                     znear: 0, zfar: 1))
             encoder.setFragmentTexture(picture.texture, index: 0)
             encoder.setFragmentSamplerState(exact ? nearest : linear, index: 0)
+            var footprint = SIMD2(Float(picture.texture.width) / Float(rect.width),
+                                  Float(picture.texture.height) / Float(rect.height))
+            encoder.setFragmentBytes(&footprint, length: MemoryLayout<SIMD2<Float>>.stride, index: 0)
             encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
         }
         encoder.endEncoding()
-        commands.present(drawable)
-        if let frame, let picture { cache(frame, picture: picture, commands: commands) }
-        Self.releaseSubmission(submissions, after: commands)
-        committed = true
-        commands.commit()
         return true
+    }
+
+    /// Reads the app's presentation pass offscreen, without a window or a screen capture.
+    func presentedPixels(
+        _ frame: DecodedFrame, width: Int, height: Int
+    ) -> (bgra: [UInt8], gpuMicros: Double)? {
+        guard width > 0, height > 0 else { return nil }
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: Self.pixelFormat, width: width, height: height, mipmapped: false)
+        descriptor.usage = .renderTarget
+        descriptor.storageMode = device.hasUnifiedMemory ? .shared : .managed
+        guard let target = device.makeTexture(descriptor: descriptor),
+            let commands = queue.makeCommandBuffer(), let picture = texture(for: frame, commands),
+            encodePresentation(picture, target: target, size: CGSize(width: width, height: height), commands: commands)
+        else { return nil }
+        if descriptor.storageMode == .managed {
+            guard let blit = commands.makeBlitCommandEncoder() else { return nil }
+            blit.synchronize(resource: target)
+            blit.endEncoding()
+        }
+        commands.commit()
+        commands.waitUntilCompleted()
+        guard commands.status == .completed else { return nil }
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        pixels.withUnsafeMutableBytes { buffer in
+            guard let destination = buffer.baseAddress else { return }
+            target.getBytes(destination, bytesPerRow: width * 4,
+                            from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)
+        }
+        return (pixels, (commands.gpuEndTime - commands.gpuStartTime) * 1e6)
     }
 
     /// The picture converted to RGBA bytes (stream size, rows packed), for
@@ -354,8 +398,27 @@ final class VideoRenderer {
         }
 
         fragment float4 present_rgb(Fitted in [[stage_in]], texture2d<float> rgb [[texture(0)]],
-                                    sampler s [[sampler(0)]]) {
-            return rgb.sample(s, in.uv);
+                                    sampler s [[sampler(0)]], constant float2 &footprint [[buffer(0)]]) {
+            if (any(footprint < 1.0f) || any(footprint > 2.0f) || all(footprint == 1.0f))
+                return rgb.sample(s, in.uv);
+
+            // Integrate the destination pixel's footprint. At up to 2:1
+            // reduction that footprint overlaps at most three texels per axis.
+            float2 size = float2(rgb.get_width(), rgb.get_height());
+            float2 center = in.uv * size;
+            float2 lo = clamp(center - footprint * 0.5f, float2(0), size);
+            float2 hi = clamp(center + footprint * 0.5f, float2(0), size);
+            int2 first = int2(floor(lo));
+            float4 sum = 0;
+            for (int y = 0; y < 3; ++y) {
+                for (int x = 0; x < 3; ++x) {
+                    int2 pixel = first + int2(x, y);
+                    float2 overlap = max(float2(0), min(hi, float2(pixel + 1)) - max(lo, float2(pixel)));
+                    if (overlap.x > 0 && overlap.y > 0)
+                        sum += rgb.read(uint2(pixel)) * (overlap.x * overlap.y);
+                }
+            }
+            return sum / ((hi.x - lo.x) * (hi.y - lo.y));
         }
         """
 }

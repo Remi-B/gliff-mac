@@ -121,8 +121,20 @@ GATES = [
        "clipboardEventsPrecedeTheEndAndReleaseTheRelay"],
       ["scripts/test-app.sh"] + ["-only-testing:GliffMacTests/" + suite for suite in (
           "SessionClipboardTests", "ClipboardFormatTests")]]),
-    ("acceptance", "Cross-platform acceptance matrix and measurements", False, "planned:12",
-     []),
+    # Local acceptance is separate from the dated hardware/performance matrix.
+    # Keep qualification compatible with the recorded upstream gates.
+    ("acceptance", "Native presentation and fault recovery without a live compositor", False, "macos",
+     [["cargo", "test", "--locked", "-p", "gliff-client-core",
+       "--test", "replay", "--test", "session", "--test", "liveness", "--test", "clipboard"],
+      ["scripts/test-app.sh"] + ["-only-testing:GliffMacTests/" + test for test in (
+          "ChromaRecombinationTests/fractionalMinificationPreservesStrokeCoverage()",
+          "H264DecoderTests/truncatedAndCorruptSamplesAreReportedOnce()",
+          "Dual420DecoderTests/aMissingPartnerTimesOutOnce()",
+          "FrameJobTests/aMissingHalfExpiresOnce()",
+          "Dual420DecoderTests/oldGenerationExpiryDoesNotInvalidateNewReferences()",
+          "Dual420DecoderTests/lateHalvesAcrossAReconnectStayWithTheOldDecoder()",
+          "Dual420DecoderTests/rendererRetriesAfterNoDrawableAndSubmissionSaturation()",
+          "SessionClipboardTests/transfersShowProgressAndCancel()")]]),
 ]
 
 
@@ -222,7 +234,7 @@ def main():
     if args.list:
         for gate_id, title, required, availability, _ in GATES:
             print("{:22} {:14} {:9} {}".format(gate_id, availability,
-                                               "required" if required else "planned", title))
+                                               "required" if required else "optional", title))
         return 0
     selected = GATES
     if args.only:

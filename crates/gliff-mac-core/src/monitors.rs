@@ -159,10 +159,10 @@ impl HostMonitors {
         let target = self.target.clone();
         let cancel = self.cancel.subscribe();
         on_runtime(async move {
-            let policy = ssh::policy_config("~/.ssh/config", "/etc/ssh/ssh_config").map_err(|_| {
-                GliffError::Transport {
-                    message: "Cannot create the private SSH policy file. Check temporary-directory access.".into(),
-                }
+            let policy = ssh::session_policy().map_err(|_| GliffError::Transport {
+                message:
+                    "Cannot create the private SSH policy file. Check temporary-directory access."
+                        .into(),
             })?;
             // Fixed words: `check`, `remove` and validated output names.
             let remote = format!("sh -s -- {}", args.join(" "));

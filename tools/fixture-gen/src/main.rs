@@ -26,7 +26,7 @@ const USAGE: &str = "usage:
   gliff-fixture-gen synth --chroma single420|dual420 --out FILE [--png-dir DIR]
   gliff-fixture-gen record (--ssh HOST [--ssh-arg ARG]... [--server-arg ARG]... | --command PROGRAM [ARG]...)
                            --chroma single420|dual420 --frames N --out FILE
-                           [--resize-after N --resize WxH]
+                           [--resize-after N --resize WxH] [--duration SECONDS] [--timings FILE]
   gliff-fixture-gen serve FILE
   gliff-fixture-gen describe FILE [--name NAME] [--provenance JSON] [--png-dir DIR]";
 
