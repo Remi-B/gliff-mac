@@ -130,6 +130,7 @@ GATES = [
           "ChromaRecombinationTests/fractionalMinificationPreservesStrokeCoverage()",
           "H264DecoderTests/truncatedAndCorruptSamplesAreReportedOnce()",
           "Dual420DecoderTests/aMissingPartnerTimesOutOnce()",
+          "FrameJobTests/aMissingHalfExpiresOnce()",
           "Dual420DecoderTests/oldGenerationExpiryDoesNotInvalidateNewReferences()",
           "Dual420DecoderTests/lateHalvesAcrossAReconnectStayWithTheOldDecoder()",
           "Dual420DecoderTests/rendererRetriesAfterNoDrawableAndSubmissionSaturation()",

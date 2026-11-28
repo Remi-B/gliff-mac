@@ -924,14 +924,16 @@ enum ChromaTolerance {
     }
 
     @Test func aMissingHalfExpiresOnce() {
-        let job = Self.job(1)
-        #expect(job.record(.main, .image(Self.buffer())) == nil)
-        guard case .expired(let missing)? = job.expire() else {
-            Issue.record("expected expiry")
-            return
+        for (present, absent) in [(FrameJob.Half.main, FrameJob.Half.aux), (.aux, .main)] {
+            let job = Self.job(1)
+            #expect(job.record(present, .image(Self.buffer())) == nil)
+            guard case .expired(let missing)? = job.expire() else {
+                Issue.record("expected expiry waiting for \(absent)")
+                continue
+            }
+            #expect(missing == [absent])
+            #expect(job.expire() == nil && job.record(absent, .image(Self.buffer())) == nil)
         }
-        #expect(missing == [.aux])
-        #expect(job.expire() == nil && job.record(.aux, .image(Self.buffer())) == nil)
         // Single420 completes with its main picture alone.
         guard case .decoded(_?, nil)? = Self.job(2, dual: false).record(.main, .image(Self.buffer())) else {
             Issue.record("Single420 completes with main")
