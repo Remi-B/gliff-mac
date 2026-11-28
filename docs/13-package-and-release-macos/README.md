@@ -33,7 +33,7 @@ and Intel. See the implementation record for the runtime smoke test.
 Signing is ad-hoc by default. For a local certificate, set `GLIFF_SIGN_IDENTITY`
 to its name as it appears in Keychain, for example
 `GLIFF_SIGN_IDENTITY='Apple Development: Your Name (TEAMID)' scripts/package-app.sh`.
-A `Developer ID Application` identity works through the same option.
+A `Developer ID Application` identity also works through the same option, for local use only: the script signs without a secure timestamp, so that signature cannot be notarized.
 
 For a first install on this Mac, either pass `--install` when packaging or verify
 the ZIP with `shasum -a 256 -c <archive>.zip.sha256` from `build/package/`,

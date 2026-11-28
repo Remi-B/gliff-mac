@@ -35,8 +35,13 @@ source_status="$(git status --porcelain --untracked-files=all --ignore-submodule
 lock_sha="$(shasum -a 256 Cargo.lock | cut -d' ' -f1)"
 python3 scripts/check-structure.py
 
-# Production always uses the bridge's default feature set.
+# Production always uses the bridge's default feature set, and only committed
+# inputs: caller compiler flags or a redirected target directory would change the
+# binary without showing in the worktree status or the archive name.
 unset GLIFF_BRIDGE_FEATURES
+for variable in RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_TARGET_DIR CARGO_BUILD_RUSTFLAGS CARGO_BUILD_TARGET_DIR; do
+  [[ -z "${!variable:-}" ]] || fail "Unset $variable before packaging: it would change the release binary"
+done
 scripts/build-bridge.sh
 
 mkdir -p build/package
@@ -59,7 +64,6 @@ xcodebuild \
   -disableAutomaticPackageResolution \
   'ARCHS=arm64 x86_64' \
   ONLY_ACTIVE_ARCH=NO \
-  MACOSX_DEPLOYMENT_TARGET=13.0 \
   CODE_SIGNING_ALLOWED=NO \
   build
 
@@ -111,6 +115,11 @@ for arch in arm64 x86_64; do
   if grep -qE 'GliffDebugAutoConnect|DebugAutoConnect' "$stage/strings"; then
     fail "Debug auto-connect hook found in $arch Release slice"
   fi
+  # The live-test bridge feature (test-ssh-config) reads this variable; the
+  # name is compiled in only when the feature is on.
+  if grep -q 'GLIFF_SSH_CONFIG' "$stage/strings"; then
+    fail "Live-test SSH config hook found in $arch Release slice"
+  fi
   printf '%s: app and bridge target macOS 13.0, static FFI linked, no debug hook\n' "$arch"
 done
 
@@ -134,6 +143,8 @@ import sys
 
 bridge, output, sha, status, lock, version, build = sys.argv[1:]
 provenance = json.loads(Path(bridge).read_text())
+if provenance.get("test_hooks"):
+    sys.exit("The bridge was built with live-test hooks")
 provenance.update(
     source_sha=sha,
     source_dirty=bool(status),
@@ -158,6 +169,9 @@ if [[ -n "$source_status" ]]; then
   archive="$archive-dirty"
 fi
 archive="$archive.zip"
+# Never replace an archive kept for rollback, including an earlier dirty build.
+[[ ! -e "build/package/$archive" ]] \
+  || fail "build/package/$archive already exists: move or delete it before repackaging"
 ditto -c -k --keepParent "$app" "$stage/$archive"
 (
   cd "$stage"
