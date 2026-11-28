@@ -1,0 +1,459 @@
+{
+  "baseline": {
+    "status": "passed",
+    "revision": "9d93732",
+    "variant": "base",
+    "kernel": "7.2.11-arch1-Watanare-T2-1-t2",
+    "hyprland": "Hyprland 0.56.2 built from branch v0.56.2 at commit efb50993780079460b0cbed1363e2166a2de1d9f clean ([gha] Nix: update inputs).",
+    "python": "3.14.8",
+    "rounds_requested": 3,
+    "results": [
+      {
+        "case": "normal-exit",
+        "name": "gliff-24562",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:43:01.983406Z  INFO gliff_server::session: session output ready output=gliff-24562 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:43:01.983431Z  INFO gliff_server::session: using the CPU video pipeline as requested"
+        ],
+        "after_exit": "absent"
+      },
+      {
+        "case": "sigterm-stdin-open",
+        "name": "gliff-25369",
+        "exit": -15,
+        "log": [
+          "2026-11-28T12:43:06.098242Z  INFO gliff_server::session: session output ready output=gliff-25369 output.width=1920 output.height=1080 headless=true",
+          "2026-11-28T12:43:06.098293Z  INFO gliff_server::session: using the CPU video pipeline as requested",
+          "2026-11-28T12:43:06.099385Z  INFO gliff_server::session: scaling the stream to the encoder maximum width=640 height=360"
+        ],
+        "after_exit": "enabled"
+      },
+      {
+        "case": "sigkill-next-session",
+        "name": "gliff-26080",
+        "exit": -9,
+        "log": [
+          "2026-11-28T12:43:08.487527Z  INFO gliff_server::session: session output ready output=gliff-26080 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:43:08.487573Z  INFO gliff_server::session: using the CPU video pipeline as requested"
+        ],
+        "after_kill": "enabled",
+        "after_next_start": "enabled",
+        "live_output_preserved": "gliff-25987"
+      },
+      {
+        "case": "disabled-at-exit",
+        "name": "gliff-27608",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:43:14.053118Z  INFO gliff_server::session: session output ready output=gliff-27608 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:43:14.053150Z  INFO gliff_server::session: using the CPU video pipeline as requested",
+          "2026-11-28T12:43:14.561660Z  WARN gliff_server::session: capture stopped"
+        ],
+        "after_exit": "disabled",
+        "remove_reply_exit_0": "output not found",
+        "after_reenable": "enabled"
+      },
+      {
+        "case": "disable-reenable-mid-session",
+        "name": "gliff-27754",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:43:14.976815Z  INFO gliff_server::session: session output ready output=gliff-27754 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:43:14.976839Z  INFO gliff_server::session: using the CPU video pipeline as requested",
+          "2026-11-28T12:43:15.289534Z  WARN gliff_server::session: capture stopped"
+        ],
+        "after_reenable": "enabled",
+        "after_exit": "enabled",
+        "client_closed_input": true
+      },
+      {
+        "case": "normal-exit",
+        "name": "gliff-28011",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:43:16.265686Z  INFO gliff_server::session: session output ready output=gliff-28011 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:43:16.265712Z  INFO gliff_server::session: using the CPU video pipeline as requested"
+        ],
+        "after_exit": "absent"
+      },
+      {
+        "case": "sigterm-stdin-open",
+        "name": "gliff-28148",
+        "exit": -15,
+        "log": [
+          "2026-11-28T12:43:16.627715Z  INFO gliff_server::session: session output ready output=gliff-28148 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:43:16.627738Z  INFO gliff_server::session: using the CPU video pipeline as requested"
+        ],
+        "after_exit": "enabled"
+      },
+      {
+        "case": "sigkill-next-session",
+        "name": "gliff-28415",
+        "exit": -9,
+        "log": [
+          "2026-11-28T12:43:17.298345Z  INFO gliff_server::session: session output ready output=gliff-28415 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:43:17.298424Z  INFO gliff_server::session: using the CPU video pipeline as requested"
+        ],
+        "after_kill": "enabled",
+        "after_next_start": "enabled",
+        "live_output_preserved": "gliff-28353"
+      },
+      {
+        "case": "disabled-at-exit",
+        "name": "gliff-28604",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:43:18.254743Z  INFO gliff_server::session: session output ready output=gliff-28604 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:43:18.254767Z  INFO gliff_server::session: using the CPU video pipeline as requested",
+          "2026-11-28T12:43:18.592081Z  WARN gliff_server::session: capture stopped"
+        ],
+        "after_exit": "disabled",
+        "remove_reply_exit_0": "output not found",
+        "after_reenable": "enabled"
+      },
+      {
+        "case": "disable-reenable-mid-session",
+        "name": "gliff-28913",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:43:19.098334Z  INFO gliff_server::session: session output ready output=gliff-28913 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:43:19.098353Z  INFO gliff_server::session: using the CPU video pipeline as requested",
+          "2026-11-28T12:43:19.257607Z  WARN gliff_server::session: capture stopped"
+        ],
+        "after_reenable": "enabled",
+        "after_exit": "enabled",
+        "client_closed_input": true
+      },
+      {
+        "case": "normal-exit",
+        "name": "gliff-29218",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:43:20.237818Z  INFO gliff_server::session: session output ready output=gliff-29218 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:43:20.237877Z  INFO gliff_server::session: using the CPU video pipeline as requested"
+        ],
+        "after_exit": "absent"
+      },
+      {
+        "case": "sigterm-stdin-open",
+        "name": "gliff-29352",
+        "exit": -15,
+        "log": [
+          "2026-11-28T12:43:21.043101Z  INFO gliff_server::session: session output ready output=gliff-29352 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:43:21.043123Z  INFO gliff_server::session: using the CPU video pipeline as requested"
+        ],
+        "after_exit": "enabled"
+      },
+      {
+        "case": "sigkill-next-session",
+        "name": "gliff-29506",
+        "exit": -9,
+        "log": [
+          "2026-11-28T12:43:21.428311Z  INFO gliff_server::session: session output ready output=gliff-29506 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:43:21.428339Z  INFO gliff_server::session: using the CPU video pipeline as requested"
+        ],
+        "after_kill": "enabled",
+        "after_next_start": "enabled",
+        "live_output_preserved": "gliff-29460"
+      },
+      {
+        "case": "disabled-at-exit",
+        "name": "gliff-30684",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:43:25.297862Z  INFO gliff_server::session: session output ready output=gliff-30684 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:43:25.297898Z  INFO gliff_server::session: using the CPU video pipeline as requested",
+          "2026-11-28T12:43:26.259457Z  WARN gliff_server::session: capture stopped"
+        ],
+        "after_exit": "disabled",
+        "remove_reply_exit_0": "output not found",
+        "after_reenable": "enabled"
+      },
+      {
+        "case": "disable-reenable-mid-session",
+        "name": "gliff-30912",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:43:27.025411Z  INFO gliff_server::session: session output ready output=gliff-30912 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:43:27.025442Z  INFO gliff_server::session: using the CPU video pipeline as requested",
+          "2026-11-28T12:43:28.545856Z  WARN gliff_server::session: capture stopped"
+        ],
+        "after_reenable": "enabled",
+        "after_exit": "enabled",
+        "client_closed_input": true
+      }
+    ],
+    "owned_outputs_left": [],
+    "physical_before": [
+      {
+        "name": "eDP-1",
+        "width": 2880,
+        "height": 1800,
+        "x": 20736,
+        "y": 52,
+        "scale": 2,
+        "transform": 0,
+        "disabled": false,
+        "activeWorkspace": {
+          "id": 1,
+          "name": "1"
+        },
+        "focused": true
+      }
+    ],
+    "physical_after": [
+      {
+        "name": "eDP-1",
+        "width": 2880,
+        "height": 1800,
+        "x": 20736,
+        "y": 52,
+        "scale": 2,
+        "transform": 0,
+        "disabled": false,
+        "activeWorkspace": {
+          "id": 1,
+          "name": "1"
+        },
+        "focused": true
+      }
+    ]
+  },
+  "patched": {
+    "status": "passed",
+    "revision": "7e17c2945ced6ba136634287b31d94266687fdc5",
+    "variant": "patched",
+    "kernel": "7.2.11-arch1-Watanare-T2-1-t2",
+    "hyprland": "Hyprland 0.56.2 built from branch v0.56.2 at commit efb50993780079460b0cbed1363e2166a2de1d9f clean ([gha] Nix: update inputs).",
+    "python": "3.14.8",
+    "rounds_requested": 3,
+    "results": [
+      {
+        "case": "unmarked-legacy-output",
+        "name": "gliff-76468",
+        "exit": -9,
+        "log": [
+          "2026-11-28T12:48:04.446758Z  INFO gliff_server::session: session output ready output=gliff-76468 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:48:04.446787Z  INFO gliff_server::session: using the CPU video pipeline as requested"
+        ],
+        "after_next_start": "enabled"
+      },
+      {
+        "case": "normal-exit",
+        "name": "gliff-78706",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:48:17.192212Z  INFO gliff_server::session: session output ready output=gliff-78706 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:48:17.192239Z  INFO gliff_server::session: using the CPU video pipeline as requested"
+        ],
+        "after_exit": "absent"
+      },
+      {
+        "case": "sigterm-stdin-open",
+        "name": "gliff-79491",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:48:21.738190Z  INFO gliff_server::session: session output ready output=gliff-79491 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:48:21.738227Z  INFO gliff_server::session: using the CPU video pipeline as requested",
+          "2026-11-28T12:48:23.510069Z  INFO gliff_server: received SIGTERM"
+        ],
+        "after_exit": "absent"
+      },
+      {
+        "case": "sigkill-next-session",
+        "name": "gliff-80339",
+        "exit": -9,
+        "log": [
+          "2026-11-28T12:48:25.142941Z  INFO gliff_server::session: session output ready output=gliff-80339 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:48:25.142964Z  INFO gliff_server::session: using the CPU video pipeline as requested"
+        ],
+        "after_kill": "enabled",
+        "before_next_start": "enabled",
+        "after_next_start": "absent",
+        "live_output_preserved": "gliff-80105"
+      },
+      {
+        "case": "disabled-at-exit",
+        "name": "gliff-81711",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:48:31.438236Z  INFO gliff_server::session: session output ready output=gliff-81711 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:48:31.438280Z  INFO gliff_server::session: using the CPU video pipeline as requested",
+          "2026-11-28T12:48:31.794916Z  WARN gliff_server::session: capture stopped"
+        ],
+        "after_exit": "absent",
+        "remove_reply_exit_0": null,
+        "after_reenable": "absent"
+      },
+      {
+        "case": "disable-reenable-mid-session",
+        "name": "gliff-81886",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:48:32.095623Z  INFO gliff_server::session: session output ready output=gliff-81886 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:48:32.095635Z  INFO gliff_server::session: using the CPU video pipeline as requested",
+          "2026-11-28T12:48:32.265673Z  WARN gliff_server::session: capture stopped"
+        ],
+        "after_reenable": "absent",
+        "after_exit": "absent",
+        "client_closed_input": false
+      },
+      {
+        "case": "normal-exit",
+        "name": "gliff-82481",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:48:33.159454Z  INFO gliff_server::session: session output ready output=gliff-82481 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:48:33.159466Z  INFO gliff_server::session: using the CPU video pipeline as requested"
+        ],
+        "after_exit": "absent"
+      },
+      {
+        "case": "sigterm-stdin-open",
+        "name": "gliff-82622",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:48:33.642507Z  INFO gliff_server::session: session output ready output=gliff-82622 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:48:33.642529Z  INFO gliff_server::session: using the CPU video pipeline as requested",
+          "2026-11-28T12:48:38.836857Z  INFO gliff_server: received SIGTERM"
+        ],
+        "after_exit": "absent"
+      },
+      {
+        "case": "sigkill-next-session",
+        "name": "gliff-83445",
+        "exit": -9,
+        "log": [
+          "2026-11-28T12:48:40.526544Z  INFO gliff_server::session: session output ready output=gliff-83445 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:48:40.526569Z  INFO gliff_server::session: using the CPU video pipeline as requested"
+        ],
+        "after_kill": "enabled",
+        "before_next_start": "disabled",
+        "after_next_start": "absent",
+        "live_output_preserved": "gliff-83320"
+      },
+      {
+        "case": "disabled-at-exit",
+        "name": "gliff-84368",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:48:47.341199Z  INFO gliff_server::session: session output ready output=gliff-84368 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:48:47.341226Z  INFO gliff_server::session: using the CPU video pipeline as requested",
+          "2026-11-28T12:48:47.803577Z  WARN gliff_server::session: capture stopped"
+        ],
+        "after_exit": "absent",
+        "remove_reply_exit_0": null,
+        "after_reenable": "absent"
+      },
+      {
+        "case": "disable-reenable-mid-session",
+        "name": "gliff-84933",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:48:48.499321Z  INFO gliff_server::session: session output ready output=gliff-84933 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:48:48.499349Z  INFO gliff_server::session: using the CPU video pipeline as requested",
+          "2026-11-28T12:48:50.173045Z  WARN gliff_server::session: capture stopped"
+        ],
+        "after_reenable": "absent",
+        "after_exit": "absent",
+        "client_closed_input": false
+      },
+      {
+        "case": "normal-exit",
+        "name": "gliff-85282",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:48:53.313587Z  INFO gliff_server::session: session output ready output=gliff-85282 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:48:53.313608Z  INFO gliff_server::session: using the CPU video pipeline as requested"
+        ],
+        "after_exit": "absent"
+      },
+      {
+        "case": "sigterm-stdin-open",
+        "name": "gliff-85537",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:48:54.168600Z  INFO gliff_server::session: session output ready output=gliff-85537 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:48:54.168616Z  INFO gliff_server::session: using the CPU video pipeline as requested",
+          "2026-11-28T12:48:54.595736Z  INFO gliff_server: received SIGTERM"
+        ],
+        "after_exit": "absent"
+      },
+      {
+        "case": "sigkill-next-session",
+        "name": "gliff-85669",
+        "exit": -9,
+        "log": [
+          "2026-11-28T12:48:54.920557Z  INFO gliff_server::session: session output ready output=gliff-85669 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:48:54.920601Z  INFO gliff_server::session: using the CPU video pipeline as requested"
+        ],
+        "after_kill": "enabled",
+        "before_next_start": "enabled",
+        "after_next_start": "absent",
+        "live_output_preserved": "gliff-85589"
+      },
+      {
+        "case": "disabled-at-exit",
+        "name": "gliff-86173",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:48:57.630494Z  INFO gliff_server::session: session output ready output=gliff-86173 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:48:57.630544Z  INFO gliff_server::session: using the CPU video pipeline as requested",
+          "2026-11-28T12:48:58.622208Z  WARN gliff_server::session: capture stopped"
+        ],
+        "after_exit": "absent",
+        "remove_reply_exit_0": null,
+        "after_reenable": "absent"
+      },
+      {
+        "case": "disable-reenable-mid-session",
+        "name": "gliff-86331",
+        "exit": 0,
+        "log": [
+          "2026-11-28T12:48:59.294575Z  INFO gliff_server::session: session output ready output=gliff-86331 output.width=640 output.height=480 headless=true",
+          "2026-11-28T12:48:59.294625Z  INFO gliff_server::session: using the CPU video pipeline as requested",
+          "2026-11-28T12:49:00.066508Z  WARN gliff_server::session: capture stopped"
+        ],
+        "after_reenable": "absent",
+        "after_exit": "absent",
+        "client_closed_input": false
+      }
+    ],
+    "owned_outputs_left": [],
+    "physical_before": [
+      {
+        "name": "eDP-1",
+        "width": 2880,
+        "height": 1800,
+        "x": 20736,
+        "y": 52,
+        "scale": 2,
+        "transform": 0,
+        "disabled": false,
+        "activeWorkspace": {
+          "id": 1,
+          "name": "1"
+        },
+        "focused": true
+      }
+    ],
+    "physical_after": [
+      {
+        "name": "eDP-1",
+        "width": 2880,
+        "height": 1800,
+        "x": 20736,
+        "y": 52,
+        "scale": 2,
+        "transform": 0,
+        "disabled": false,
+        "activeWorkspace": {
+          "id": 1,
+          "name": "1"
+        },
+        "focused": true
+      }
+    ]
+  }
+}
