@@ -11,6 +11,10 @@ The initial app links upstream protocol/transport crates through Cargo path
 dependencies. The application does not maintain copies of the Linux client/server.
 `upstream-revision` records the vendored source used by each build.
 
-Cargo/Swift dependencies retain their own licenses. Task 13 generates the complete
-distribution notices from the resolved release dependencies and records any
-downstream patch divergence before shipping an application binary.
+The personal-install bundle includes the original upstream license as
+`LICENSE-Gliff-Upstream`. The packaging check requires the unmodified upstream
+checkout recorded in `upstream-revision`.
+
+Cargo and Swift dependencies retain their own licenses. A complete notice
+inventory from the resolved release dependencies is future work for public
+distribution.
