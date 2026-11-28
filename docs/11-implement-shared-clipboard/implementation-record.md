@@ -163,12 +163,9 @@ small local temporary-directory helper, and the live probe hashes with `/usr/bin
 
 ## Tests and gate
 
-The `clipboard` gate runs on Macs and fails `scripts/check.sh` on any failure. It is not yet
-*required for qualification*: a newly required gate invalidates the current-pin
-compatibility record until it is re-recorded with every gate, including CI's Linux
-summaries, which are unavailable while GitHub Actions is disabled. Make it required
-(`True` in `scripts/gates.py`) together with the next `scripts/upstream.py record
-current-pin`. It runs:
+The `clipboard` gate runs on Macs and fails `scripts/check.sh` on any failure. It became
+*required for qualification* with the v0.4.3 current-pin record, whose Linux summaries were
+produced on the Linux test host while GitHub Actions is disabled. It runs:
 
 - `cargo test -p gliff-client-core --test clipboard` (25 tests): our driver and engine
   against upstream's server-side `Transfers` behind a mock server over real framing —

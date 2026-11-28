@@ -556,7 +556,7 @@
     },
     "summary": "Deterministic synthetic BGRA frames encoded by upstream gliff_sw::Encoder (the gliff-server --video cpu encoder) and framed by upstream gliff_transport::Framed in gliff-server's message order. Not a live gliff-server capture: no Hyprland capture, rate control or GPU encoder ran.",
     "toolchain": "rustc 1.90.0 (1159e78c4 2025-09-14)",
-    "upstream_sha": "58c742452ded3f10a2ce61f60eb4845f18205e29"
+    "upstream_sha": "9d93732ae3fd4319e071feeecf38ab2cfc19edfc"
   },
   "sha256": "af8b0b0975691fb4864974da5cb7405ff667b6692d85cf2f90ecb8cdb88eb9b9"
 }
