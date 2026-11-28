@@ -1576,6 +1576,9 @@ fn clipboard_backpressure_preserves_video_and_input_then_cancels() {
             assert_eq!(next_frame(&mut h.deliveries).await, expected);
         }
         assert_eq!(h.control.stats().in_flight_frames, 4);
+        // Give the session task a chance to deliver a fifth frame before
+        // asserting that the frame window holds it back.
+        tokio::time::sleep(Duration::from_millis(50)).await;
         assert!(h.deliveries.try_recv().is_err());
         h.control
             .send_input(InputCommand::Key {

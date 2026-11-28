@@ -2,7 +2,7 @@
   "schema": 1,
   "date": "2026-11-28",
   "client": {
-    "source_sha": "c27d9f7b2078b0858d570058d7db6774be7623de",
+    "source_sha": "ee253b2ec2f3a9b3119de71ed8c4f2d802923f44",
     "app_version": "0.1.0 (1), Debug",
     "hardware": "Mac16,7 Apple M4 Pro 48 GiB",
     "os": "macOS 27.0.1 (26A434) arm64",
@@ -922,7 +922,7 @@
       "simulated free-space and spool budget failure",
       "blocked clipboard upload with video and input progress then cancellation"
     ],
-    "source_sha": "cccf88545b5e7a306a3f2f17b16835e19a789235"
+    "source_sha": "9258b6997c79506660179540cd0ba2b0bd943fb2"
   },
   "candidate_rehearsal": {
     "sha": "9d93732ae3fd4319e071feeecf38ab2cfc19edfc",
@@ -945,7 +945,7 @@
   },
   "local_gates": {
     "rebased_baseline": {
-      "source_sha": "d18c8163a0c9707f10ae6cee1ee45f9edfd149cf",
+      "source_sha": "1d51f4ea72ecc397e9d3c38c20e133b2e563cd85",
       "counts": {
         "passed": 22,
         "unavailable": 3
@@ -957,7 +957,7 @@
       ]
     },
     "validation": {
-      "source_sha": "c27d9f7b2078b0858d570058d7db6774be7623de",
+      "source_sha": "ee253b2ec2f3a9b3119de71ed8c4f2d802923f44",
       "counts": {
         "passed": 23,
         "unavailable": 2

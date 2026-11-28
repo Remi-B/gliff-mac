@@ -141,7 +141,7 @@ pub async fn record(opts: &mut Opts) -> Result<()> {
                     samples.push(serde_json::json!({
                         "frame_id": f.frame_id,
                         "received_ms": arrived.as_secs_f64() * 1e3,
-                        "reference_submit_ms": (started.elapsed() - arrived).as_secs_f64() * 1e3,
+                        "reference_decode_ms": (started.elapsed() - arrived).as_secs_f64() * 1e3,
                         "payload_bytes": f.main.len() + f.aux.as_ref().map_or(0, |aux| aux.len()),
                         "keyframe": f.keyframe,
                     }));
@@ -191,11 +191,17 @@ pub async fn record(opts: &mut Opts) -> Result<()> {
     drop(writer);
     // Let the remote command tear down its temporary output after Bye.
     if duration.is_some() {
-        if !tokio::time::timeout(Duration::from_secs(5), child.wait())
-            .await??
-            .success()
-        {
-            return Err("capture command failed".into());
+        match tokio::time::timeout(Duration::from_secs(5), child.wait()).await {
+            Ok(status) => {
+                if !status?.success() {
+                    return Err("capture command failed".into());
+                }
+            }
+            Err(_) => {
+                // Never leave the ssh child behind when the remote side hangs.
+                let _ = child.kill().await;
+                return Err("capture command did not exit within 5 s after Bye".into());
+            }
         }
     } else {
         let _ = child.kill().await;

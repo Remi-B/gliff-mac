@@ -143,3 +143,30 @@ labels before removing resources. It also cleans up the dedicated ssh-agent and 
 exact authorization line. Cleanup retains the state if a recorded resource cannot
 be removed. The shared Omarchy lock covered setup, the live checks and teardown.
 The review reruns used headless sessions with synthetic content.
+
+## Review of the quality and performance work
+
+An Opus review of the Metal, acceptance and evidence commits found nothing
+blocking: the coverage-averaging shader is correct for reductions up to 2:1, 1:1
+stays bit-exact, no session-core queue or expiry code changed, and the evidence
+tables match `evidence/performance.json`. Fixed after review:
+
+- The `--duration` recorder now kills its ssh child when the remote side does not
+  exit within 5 s after `Bye`, and the per-frame timing field is named
+  `reference_decode_ms` (it measures the reference decode).
+- The clipboard backpressure test waits briefly before asserting that the frame
+  window holds back a fifth frame, so that assertion cannot pass vacuously.
+- Evidence and report SHAs point at the rebased commits; the measured sources
+  are unchanged by the rebase.
+
+Open follow-ups, not blocking internal use:
+
+- Reductions beyond 2:1 (for example 4K in a ~1440 px non-Retina window) still
+  use bilinear sampling; a wider footprint loop or mipmaps would extend the fix.
+- The stroke test covers horizontal scaling only; add a 2:1 checkerboard and an
+  odd target size (64→33) for vertical averaging and edge clamping.
+- Averaging runs on sRGB-encoded values, as bilinear did before.
+- Some checklist items were met with internal-use wording: bounded queues rather
+  than a long-session memory soak, and the upstream reference decoder (OpenH264
+  0.9.9 in `fixture-gen`; the pinned server uses 0.9.8) rather than the original
+  Linux client. Proposed budgets come from 5 cases on one Mac and need owner review.
