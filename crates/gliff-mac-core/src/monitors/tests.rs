@@ -417,12 +417,19 @@ async fn the_check_finds_the_hyprland_instance_or_reports_why_not() {
         }
     );
     std::fs::remove_file(host.dir.path().join("bin/hyprctl")).unwrap();
-    assert_eq!(
-        parse_check(&host.run(&["check"], Some("live-1")).await).unwrap(),
-        OrphanCheck::Unavailable {
-            reason: CheckUnavailable::NoHyprctl
-        }
-    );
+    // The script's PATH keeps /usr/bin and /bin for its tools: on a Hyprland
+    // host the real hyprctl is found there instead.
+    if !["/usr/bin/hyprctl", "/bin/hyprctl"]
+        .iter()
+        .any(|path| std::path::Path::new(path).exists())
+    {
+        assert_eq!(
+            parse_check(&host.run(&["check"], Some("live-1")).await).unwrap(),
+            OrphanCheck::Unavailable {
+                reason: CheckUnavailable::NoHyprctl
+            }
+        );
+    }
 }
 
 #[tokio::test]
