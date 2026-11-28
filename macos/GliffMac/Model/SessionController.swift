@@ -101,6 +101,8 @@ final class SessionController: ObservableObject {
     @Published private(set) var reconnectCount = 0
     /// Orphaned virtual monitors found on the host after each connection.
     let monitors: OrphanMonitors
+    /// This window's shared clipboard (task 11); `nil` without a coordinator.
+    let clipboard: SessionClipboard?
 
     /// The settings of the current or last attempt, used by reconnect.
     private(set) var activeRequest: ConnectionRequest?
@@ -137,7 +139,8 @@ final class SessionController: ObservableObject {
         currentLayout: @escaping @MainActor () -> KeyboardLayout = KeyboardLayout.current,
         scheduler: any Scheduler = TaskScheduler(), timing: SessionTiming = SessionTiming(),
         monitorService: (any MonitorService)? = nil,
-        removesMonitorsAutomatically: @escaping @MainActor () -> Bool = OrphanMonitors.automaticSetting
+        removesMonitorsAutomatically: @escaping @MainActor () -> Bool = OrphanMonitors.automaticSetting,
+        clipboard: ClipboardCoordinator? = nil
     ) {
         self.factory = factory
         self.registry = registry
@@ -148,6 +151,7 @@ final class SessionController: ObservableObject {
         self.timing = timing
         monitors = OrphanMonitors(
             service: monitorService, scheduler: scheduler, automatic: removesMonitorsAutomatically)
+        self.clipboard = clipboard.map { SessionClipboard(coordinator: $0, scheduler: scheduler) }
         layoutObserver = DistributedNotificationCenter.default().addObserver(
             forName: KeyboardLayout.selectionChanged, object: nil, queue: .main
         ) { [weak self] _ in
@@ -234,6 +238,13 @@ final class SessionController: ObservableObject {
         endCurrentSession()
         stopReconnecting()
         monitors.close()
+        clipboard?.close()
+    }
+
+    /// The window became key: its session owns the local clipboard.
+    func windowBecameKey() {
+        guard !isClosed else { return }
+        clipboard?.windowBecameKey()
     }
 
     // MARK: System events
@@ -352,6 +363,10 @@ final class SessionController: ObservableObject {
                 self?.handle(event, from: id)
             }
             self.session = session
+            // A new session starts fresh offers and serials. Bound now, not
+            // on `.connected`: its clipboard events come from another thread
+            // and may reach the main actor first.
+            clipboard?.sessionStarted(session.clipboard)
             videoDisplay = session.videoDisplay
             forwarder = InputForwarder(
                 layout: session.keyboardLayout, active: false, currentLayout: currentLayout,
@@ -420,6 +435,7 @@ final class SessionController: ObservableObject {
     /// key is replayed into a later one), pictures and pending resize.
     private func forgetSession() {
         monitors.sessionEnded()
+        clipboard?.sessionEnded()
         currentSession = nil
         session = nil
         videoDisplay = nil
@@ -471,6 +487,8 @@ final class SessionController: ObservableObject {
             if let image = RemoteCursorImage(shape) { setCursorImage(image) }
         case .cursorPosition(let position):
             remoteCursorPosition = position
+        case .clipboard(let event):
+            clipboard?.handle(event)
         case .ended(let end):
             forwarder?.finish()
             isCapturingInput = false

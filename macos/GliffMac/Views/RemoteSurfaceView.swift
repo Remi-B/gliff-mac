@@ -26,6 +26,9 @@ struct RemoteSurfaceView: View {
                     }
                 )
                 .overlay { overlay(video) }
+                .overlay(alignment: .bottomTrailing) {
+                    if let clipboard = controller.clipboard { ClipboardTransfers(clipboard: clipboard) }
+                }
                 .accessibilityElement()
                 .accessibilityLabel("Remote desktop")
                 .accessibilityValue(accessibilityValue(video))
@@ -87,6 +90,7 @@ struct RemoteSurfaceView: View {
                     .help("The connection was lost and restored automatically in this window.")
             }
             OrphanMonitorNotice(monitors: controller.monitors)
+            if let clipboard = controller.clipboard { ClipboardNotice(clipboard: clipboard) }
             if let message = controller.serverMessage {
                 Label(message, systemImage: "exclamationmark.bubble")
                     .lineLimit(1)

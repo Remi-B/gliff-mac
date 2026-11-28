@@ -8,11 +8,18 @@
 
 use std::sync::{Arc, Mutex, OnceLock};
 
+use gliff_client_core::clipboard::{ClipboardHandle, Command, FetchKind};
 use gliff_client_core::session::{self as core, Control, Delivery, Driver, FrameOutcome};
 use tokio::runtime::Runtime;
 use tokio::sync::mpsc;
 
+use crate::clipboard::{
+    Attached, ClipboardDelegate, ClipboardOptions, ClipboardStats, LocalClipboardOffer,
+};
 use crate::types::*;
+
+/// How long the end of a session waits for its clipboard thread to clean up.
+const CLIPBOARD_TEARDOWN: std::time::Duration = std::time::Duration::from_secs(5);
 
 /// Deliveries queued between the driver and the delivery thread. Frames
 /// are bounded separately by the in-flight budget.
@@ -70,6 +77,9 @@ pub struct GliffSession {
     control: Arc<Control>,
     /// Taken by `start`.
     pending: Mutex<Option<(ConnectionTarget, Driver)>>,
+    /// Set by `attach_clipboard`; the engine starts with the session.
+    clipboard_pending: Mutex<Option<Attached>>,
+    clipboard: OnceLock<ClipboardHandle>,
 }
 
 #[uniffi::export]
@@ -88,14 +98,33 @@ impl GliffSession {
             terminal: Arc::new(Mutex::new(None)),
             control,
             pending: Mutex::new(Some((target, driver))),
+            clipboard_pending: Mutex::new(None),
+            clipboard: OnceLock::new(),
         }))
     }
 
     /// Start the session; events go to `delegate` until `on_ended`.
     pub fn start(&self, delegate: Arc<dyn SessionDelegate>) -> Result<(), GliffError> {
         let mut pending = self.pending.lock().unwrap_or_else(|e| e.into_inner());
-        let Some((target, driver)) = pending.take() else {
+        let Some((target, mut driver)) = pending.take() else {
             return Err(GliffError::AlreadyStarted);
+        };
+        let clipboard_done = match self
+            .clipboard_pending
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take()
+        {
+            Some(attached) => {
+                let gate = attached.gate();
+                let done = attached.spawn(driver.attach_clipboard()).map_err(|e| {
+                    GliffError::Transport {
+                        message: format!("cannot start the clipboard thread: {e}"),
+                    }
+                })?;
+                Some((done, gate))
+            }
+            None => None,
         };
         let (tx, rx) = mpsc::channel(DELIVERY_QUEUE);
         let control = self.control.clone();
@@ -128,6 +157,14 @@ impl GliffSession {
                 }
                 target => crate::ssh::run(target, config, driver, tx.clone(), control).await,
             };
+            // The driver is gone, so the clipboard engine is stopping: wait
+            // for its cleanup, so no clipboard callback follows `on_ended`.
+            // If it takes longer than the bound, close its callback gate:
+            // a callback still running completes, and none starts after.
+            if let Some((done, gate)) = clipboard_done {
+                let _ = tokio::time::timeout(CLIPBOARD_TEARDOWN, done).await;
+                *gate.lock().unwrap_or_else(|e| e.into_inner()) = false;
+            }
             *terminal.lock().unwrap_or_else(|e| e.into_inner()) =
                 Some(if matches!(end, SessionEnd::Failed { .. }) {
                     SessionState::Failed
@@ -183,6 +220,117 @@ impl GliffSession {
 
     pub fn stats(&self) -> SessionStats {
         self.control.stats().into()
+    }
+
+    /// Share the clipboard with this session (task 11). Call once, before
+    /// `start`; clipboard events then go to `delegate` on the session's
+    /// clipboard thread, never after `SessionDelegate::on_ended`.
+    pub fn attach_clipboard(
+        &self,
+        delegate: Arc<dyn ClipboardDelegate>,
+        options: ClipboardOptions,
+    ) -> Result<(), GliffError> {
+        let started = self
+            .pending
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .is_none();
+        if started || self.clipboard.get().is_some() {
+            return Err(GliffError::AlreadyStarted);
+        }
+        let (attached, handle) = Attached::new(delegate, options)?;
+        *self
+            .clipboard_pending
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = Some(attached);
+        let _ = self.clipboard.set(handle);
+        Ok(())
+    }
+
+    /// Switch sharing on or off. Off withdraws the local offer, cancels
+    /// fetches, refuses every request and ignores the server's offers.
+    pub fn set_clipboard_sharing(&self, enabled: bool) -> Result<(), GliffError> {
+        self.clipboard_command(Command::SetEnabled(enabled))
+    }
+
+    /// The local selection changed: revoke the current offer, then offer
+    /// this one (empty lists only withdraw).
+    pub fn offer_local_clipboard(&self, offer: LocalClipboardOffer) -> Result<(), GliffError> {
+        self.clipboard_command(Command::OfferLocal {
+            generation: offer.generation,
+            mime_types: offer.mime_types,
+            paths: offer.file_paths.into_iter().map(Into::into).collect(),
+        })
+    }
+
+    /// The local clipboard now holds something not to offer, such as the
+    /// server's own selection: refuse requests against the current offer.
+    pub fn revoke_local_clipboard(&self) -> Result<(), GliffError> {
+        self.clipboard_command(Command::RevokeLocal)
+    }
+
+    /// This session no longer owns the local clipboard: revoke and tell
+    /// the server to drop what it advertised for us.
+    pub fn withdraw_local_clipboard(&self) -> Result<(), GliffError> {
+        self.clipboard_command(Command::WithdrawLocal)
+    }
+
+    pub fn provide_local_clipboard(&self, read_id: u64, data: Vec<u8>) -> Result<(), GliffError> {
+        self.clipboard_command(Command::ProvideLocal {
+            read_id,
+            data: Some(data),
+        })
+    }
+
+    /// Serve the file of a `LocalClipboardRead` (its `file_index` is set),
+    /// once the live pasteboard was checked to still hold its offer.
+    pub fn allow_local_clipboard_file(&self, read_id: u64) -> Result<(), GliffError> {
+        self.clipboard_command(Command::AllowFile(read_id))
+    }
+
+    pub fn refuse_local_clipboard(&self, read_id: u64) -> Result<(), GliffError> {
+        self.clipboard_command(Command::ProvideLocal {
+            read_id,
+            data: None,
+        })
+    }
+
+    /// Fetch one item of the remote offer `serial` into memory (at most
+    /// 32 MiB). The result arrives once, with the returned id.
+    pub fn fetch_remote_clipboard(
+        &self,
+        serial: u32,
+        mime_type: String,
+    ) -> Result<u64, GliffError> {
+        Ok(self
+            .clipboard_handle()?
+            .fetch(serial, FetchKind::Mime(mime_type))?)
+    }
+
+    /// Fetch every file of the remote offer `serial` into the cache.
+    pub fn fetch_remote_files(&self, serial: u32) -> Result<u64, GliffError> {
+        Ok(self.clipboard_handle()?.fetch(serial, FetchKind::Files)?)
+    }
+
+    pub fn cancel_clipboard_fetch(&self, fetch_id: u64) -> Result<(), GliffError> {
+        self.clipboard_command(Command::CancelFetch(fetch_id))
+    }
+
+    pub fn clipboard_stats(&self) -> ClipboardStats {
+        self.clipboard
+            .get()
+            .map(|h| h.stats().into())
+            .unwrap_or_default()
+    }
+}
+
+impl GliffSession {
+    fn clipboard_handle(&self) -> Result<&ClipboardHandle, GliffError> {
+        self.clipboard.get().ok_or(GliffError::NotRunning)
+    }
+
+    fn clipboard_command(&self, command: Command) -> Result<(), GliffError> {
+        Ok(self.clipboard_handle()?.send(command)?)
     }
 }
 

@@ -8,6 +8,7 @@
 //! on the upstream Linux client binary.
 
 pub mod annexb;
+pub mod clipboard;
 pub mod events;
 pub mod session;
 pub mod video;

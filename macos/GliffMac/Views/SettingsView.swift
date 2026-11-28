@@ -6,6 +6,8 @@ enum Preferences {
     static let captureInputKey = "captureInputOnClick"
     static let captureInputDefault = true
     static let shareClipboardKey = "shareClipboard"
+    /// On by default, as upstream's client; Settings explains what it allows.
+    static let shareClipboardDefault = true
     /// Off by default: a server in another pid namespace looks orphaned.
     static let autoRemoveOrphanedMonitorsKey = "autoRemoveOrphanedMonitors"
 
@@ -26,7 +28,7 @@ enum Preferences {
 struct SettingsView: View {
     @ObservedObject var recents: RecentConnections
     @AppStorage(Preferences.captureInputKey) private var captureInput = Preferences.captureInputDefault
-    @AppStorage(Preferences.shareClipboardKey) private var shareClipboard = false
+    @AppStorage(Preferences.shareClipboardKey) private var shareClipboard = Preferences.shareClipboardDefault
     @AppStorage(Preferences.autoRemoveOrphanedMonitorsKey) private var autoRemoveOrphanedMonitors = false
 
     var body: some View {
@@ -48,8 +50,15 @@ struct SettingsView: View {
             }
             Section {
                 Toggle("Share the clipboard with the server", isOn: $shareClipboard)
-                    .disabled(true)
-                Text("Clipboard sharing is not available yet; nothing is shared.")
+                Text("""
+                    Text, images and copied files move both ways on demand. Whatever you copy on this \
+                    Mac while a session window is the last one you used is offered to its server, and \
+                    that server can read it at any time without a paste on this Mac, as Gliff's Linux \
+                    client allows. Content that password managers mark as concealed or transient is \
+                    never shared. Copies from the server are fetched only when you paste; pasted files \
+                    are stored in Gliff's cache and removed when the session ends. Turn this off to \
+                    share nothing.
+                    """)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } header: {

@@ -18,12 +18,15 @@ protocol RemoteSession: AnyObject {
     /// Queues input for the server without blocking; false when it was not
     /// accepted (the session is not running or its input queue is full).
     func send(_ input: InputEvent) -> Bool
+    /// The session's shared clipboard; `nil` when it has none.
+    var clipboard: (any ClipboardEndpoint)? { get }
 }
 
 extension RemoteSession {
     var videoDisplay: VideoDisplay? { nil }
     var keyboardLayout: KeyboardLayout? { nil }
     func send(_ input: InputEvent) -> Bool { false }
+    var clipboard: (any ClipboardEndpoint)? { nil }
 }
 
 /// Builds sessions for the view model.
@@ -32,13 +35,18 @@ protocol SessionFactory {
     func makeSession(for request: ConnectionRequest) throws -> any RemoteSession
 }
 
-/// The real session: system OpenSSH and the bridge's protocol driver.
+/// The real session: system OpenSSH and the bridge's protocol driver, with
+/// the shared clipboard (its setting is applied again once connected).
 struct LiveSessionFactory: SessionFactory {
+    var clipboardEnabled: @MainActor () -> Bool = { true }
+
     func makeSession(for request: ConnectionRequest) throws -> any RemoteSession {
         let layout = KeyboardLayout.current()
         return try LiveSession(
             target: request.target(), options: SessionOptions(chroma: LiveSession.chroma, keymap: layout.keymap),
-            keyboardLayout: layout)
+            keyboardLayout: layout,
+            clipboard: ClipboardOptions(
+                enabled: clipboardEnabled(), cacheDirectory: ClipboardCoordinator.cacheDirectory.path))
     }
 }
 
@@ -58,13 +66,21 @@ final class LiveSession: RemoteSession {
     private let session: GliffSession
     private let decoder: H264Decoder
     let keyboardLayout: KeyboardLayout?
+    private let clipboardOptions: ClipboardOptions?
+    private let liveClipboard: LiveClipboard?
 
     var videoDisplay: VideoDisplay? { decoder.display }
+    var clipboard: (any ClipboardEndpoint)? { liveClipboard }
 
-    init(target: ConnectionTarget, options: SessionOptions, keyboardLayout: KeyboardLayout? = nil) throws {
+    init(
+        target: ConnectionTarget, options: SessionOptions, keyboardLayout: KeyboardLayout? = nil,
+        clipboard: ClipboardOptions? = nil
+    ) throws {
         let session = try GliffSession(target: target, options: options)
         self.session = session
         self.keyboardLayout = keyboardLayout
+        clipboardOptions = clipboard
+        liveClipboard = clipboard.map { _ in LiveClipboard(session: session) }
         decoder = H264Decoder(display: VideoDisplay()) { [weak session] frameID, outcome in
             // `NotRunning` once the session ended: nothing left to acknowledge.
             try? session?.reportDecode(frameId: frameID, outcome: outcome)
@@ -73,6 +89,7 @@ final class LiveSession: RemoteSession {
 
     func start(events: @escaping @MainActor @Sendable (SessionEvent) -> Void) throws {
         let decoder = self.decoder
+        let board = liveClipboard?.fetches
         let relay = SessionRelay(
             video: { item in decoder.handle(item) },
             events: { [weak self] event in
@@ -81,7 +98,11 @@ final class LiveSession: RemoteSession {
                     self?.logSummary()
                 }
                 events(event)
-            })
+            },
+            fetched: { id, result in board?.complete(id, result) })
+        if let clipboardOptions {
+            try session.attachClipboard(delegate: relay, options: clipboardOptions)
+        }
         try session.start(delegate: relay)
     }
 

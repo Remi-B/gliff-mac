@@ -54,11 +54,13 @@ flowchart LR
 | `state()` | Connecting before start, handshaking until first stream configuration, streaming, stopping, closed or failed |
 | `stats()` | Counters: configs, frames delivered/dropped/failed, acks, keyframe requests, pongs, inputs, in-flight peaks |
 | `SessionDelegate` | `onConnected`, `onVideoConfig`, `onFrame`, `onCursorShape`, `onCursorPosition`, `onServerError`, `onEnded` |
+| `attachClipboard(delegate:options:)` | Since task 11, once and before `start`: `ClipboardOptions` (enabled, absolute cache directory, file budget, free-space reserve) and a `ClipboardDelegate` (`onRemoteClipboardOffer`, `onLocalClipboardRead`, `onLocalClipboardOffered`, `onClipboardFetchFinished`, `onClipboardTransfer`). Commands: `setClipboardSharing`, `offerLocalClipboard`, `revokeLocalClipboard`, `withdrawLocalClipboard`, `provideLocalClipboard`/`allowLocalClipboardFile`/`refuseLocalClipboard` (after checking the live pasteboard), `fetchRemoteClipboard`/`fetchRemoteFiles` (return a fetch id; the result arrives exactly once), `cancelClipboardFetch`, `clipboardStats`. `NotRunning` without a clipboard or after the end, `Busy` beyond 64 queued offers, reads or fetches (revocation, withdrawal, opt-out and cancellation never fail and take effect at once) |
 | `SessionEnd` | `closed`, `cancelled` or `failed(GliffError)`; `isFatalIncompatibility` says whether reconnecting can help. Since task 10, `Transport` is a link failure an app may retry automatically, and `Setup` (host key, key authentication, missing server) needs the user's action first |
 
-Clipboard messages are read and ignored, and no clipboard feature is advertised; task 11
-adds clipboard callbacks and commands on this delegate/session pair. No wire API is
-duplicated ahead of that need.
+Without `attachClipboard`, clipboard messages are read and ignored. With it (task 11), they
+go to upstream's `gliff-transport` clipboard engine on the session's clipboard thread; see
+the [task 11 record](../11-implement-shared-clipboard/implementation-record.md). Upstream
+defines no clipboard feature flag, so none is advertised.
 
 ## Threads and ownership
 
@@ -66,6 +68,7 @@ duplicated ahead of that need.
 | --- | --- | --- |
 | `gliff-net` (shared Tokio runtime, 2 workers) | Driver: read, write, acks, back-pressure | Calls Swift |
 | `gliff-delivery` (one per started session) | Every delegate callback, one at a time, in wire order | Reads or writes the network |
+| `gliff-clipboard` (one per session with a clipboard) | The clipboard engine (current-thread runtime and `LocalSet`) and every `ClipboardDelegate` callback, in order | Touches the network or video |
 | Main thread | `SessionRelay` events for SwiftUI state | Receives frames |
 | Any Swift thread | `reportDecode`, `sendInput`, `cancel`, `stats` (lock-protected, return at once) | Blocks on the network |
 
@@ -102,6 +105,12 @@ captures nothing but its two closures, so interface models are captured weakly t
   coalesced (latest wins) and never cross another event; the other events are rare by
   protocol.
 - Input waits in a 256-entry queue; beyond it `sendInput` fails with `Busy`.
+- Clipboard: server messages reach the engine through a queue the driver never waits on,
+  bounded at 1,024 messages and 16 MiB (beyond, the session ends); the engine's own messages
+  (8-entry channel, upstream's) are written one per driver turn, after acks and input.
+  Upstream's ack window bounds a transfer to four 256 KiB chunks in flight, and a server
+  `Data` chunk over 256 KiB ends the session. At most 4 requests are served and 8 fetches
+  run at once.
 
 ## Cancellation and teardown
 
@@ -111,6 +120,10 @@ captures nothing but its two closures, so interface models are captured weakly t
   finished, and returns.
 - After cancellation the delivery thread drops queued deliveries, delivers
   `onEnded(.cancelled)` and exits. At most the callback already running completes first.
+- The clipboard thread stops when the driver does: pending and queued fetches finish
+  (`Disconnected`), the session's cache directory is removed and the clipboard delegate is
+  released before `onEnded`. The end waits at most 5 seconds for that, then closes the
+  callback gate, so no clipboard callback follows `onEnded` in any case.
 - `onEnded` is the last callback, exactly once, including when the stream closes or a
   contract error ends the session. If the driver task panicked, the delivery thread
   still ends with `failed(Protocol)`.

@@ -18,8 +18,23 @@ public enum SessionEvent: Sendable {
     /// the latest; positions never move across another event.
     case cursorPosition(CursorPosition)
     case serverError(code: UInt16, message: String)
-    /// The last event; the session releases this relay right after.
+    /// A clipboard event of this session (task 11), in its order.
+    case clipboard(ClipboardEvent)
+    /// The last event; the session releases this relay right after. No
+    /// clipboard event follows it.
     case ended(SessionEnd)
+}
+
+/// The session's clipboard, as the interface sees it.
+public enum ClipboardEvent: Sendable {
+    /// The server's selection changed; empty means it was cleared.
+    case remoteOffer(RemoteClipboardOffer)
+    /// The server reads an item of the local offer; answer it at once.
+    case localRead(LocalClipboardRead)
+    case localOffered(LocalClipboardOffered)
+    /// Also handed to `fetched` on the clipboard thread before this event.
+    case fetchFinished(fetchID: UInt64, result: ClipboardFetchResult)
+    case transfer(ClipboardTransfer)
 }
 
 /// Splits a session's callbacks by owner.
@@ -32,19 +47,28 @@ public enum SessionEvent: Sendable {
 ///   go to both. Cursor positions are coalesced, so a busy main thread cannot
 ///   queue them without bound; the other events are rare.
 ///
+/// - Clipboard callbacks (when the relay is also attached as the session's
+///   `ClipboardDelegate`) arrive on the session's clipboard thread and go to
+///   the main actor as `.clipboard` events, in order with the others. A
+///   fetch result is first handed to `fetched` on that thread, so a paste
+///   waiting on the main thread can be answered without it.
+///
 /// The relay holds no reference to the session. Capture interface models
 /// weakly in `events`: the session keeps the relay until `.ended`.
-public final class SessionRelay: SessionDelegate {
+public final class SessionRelay: SessionDelegate, ClipboardDelegate {
     private let video: @Sendable (VideoItem) -> Void
     private let events: @MainActor @Sendable (SessionEvent) -> Void
+    private let fetched: @Sendable (UInt64, ClipboardFetchResult) -> Void
     private let pendingPosition = OSAllocatedUnfairLock<CursorPosition?>(initialState: nil)
 
     public init(
         video: @escaping @Sendable (VideoItem) -> Void,
-        events: @escaping @MainActor @Sendable (SessionEvent) -> Void
+        events: @escaping @MainActor @Sendable (SessionEvent) -> Void,
+        fetched: @escaping @Sendable (UInt64, ClipboardFetchResult) -> Void = { _, _ in }
     ) {
         self.video = video
         self.events = events
+        self.fetched = fetched
     }
 
     public func onConnected(hello: ServerHello) {
@@ -83,6 +107,27 @@ public final class SessionRelay: SessionDelegate {
 
     public func onEnded(end: SessionEnd) {
         post(.ended(end))
+    }
+
+    public func onRemoteClipboardOffer(offer: RemoteClipboardOffer) {
+        post(.clipboard(.remoteOffer(offer)))
+    }
+
+    public func onLocalClipboardRead(read: LocalClipboardRead) {
+        post(.clipboard(.localRead(read)))
+    }
+
+    public func onLocalClipboardOffered(offered: LocalClipboardOffered) {
+        post(.clipboard(.localOffered(offered)))
+    }
+
+    public func onClipboardFetchFinished(fetchId: UInt64, result: ClipboardFetchResult) {
+        fetched(fetchId, result)
+        post(.clipboard(.fetchFinished(fetchID: fetchId, result: result)))
+    }
+
+    public func onClipboardTransfer(transfer: ClipboardTransfer) {
+        post(.clipboard(.transfer(transfer)))
     }
 
     private func post(_ event: SessionEvent) {

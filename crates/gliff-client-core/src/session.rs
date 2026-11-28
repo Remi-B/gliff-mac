@@ -20,6 +20,14 @@
 //! timeout, which the app treats as a lost link. The server pings only once
 //! at startup and sends frames only on damage, so silence alone is normal.
 //!
+//! Clipboard (task 11): with [`Driver::attach_clipboard`], the server's
+//! clipboard messages go to the session's clipboard engine
+//! ([`crate::clipboard`]) through a bounded channel, and the engine's own
+//! messages are written after cancellation, acks and input in each turn of
+//! the loop. Upstream's ack window bounds them to a few 256 KiB chunks per
+//! transfer, so clipboard traffic never holds back frame feedback for more
+//! than one chunk. Without it, clipboard messages are read and ignored.
+//!
 //! The SSH transport is added by task 05; the driver itself is the same for
 //! a recorded stream and a live server.
 
@@ -28,11 +36,15 @@ use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use gliff_proto::{Axis, ClientCaps, ClientMsg, OutputInfo, SessionInfo, PROTOCOL_VERSION};
+use bytes::Bytes;
+use gliff_proto::{
+    Axis, ClientCaps, ClientMsg, ClipboardMsg, OutputInfo, SessionInfo, PROTOCOL_VERSION,
+};
 use gliff_transport::Framed;
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::sync::{mpsc, watch, Notify};
 
+use crate::clipboard::{InboundBudget, PeerLink};
 use crate::events::{ServerEvent, ServerReader, SessionError};
 use crate::video::{DecoderSupport, EncodedFrame, FrameDisposition, VideoConfig, MAX_DECODE};
 
@@ -229,6 +241,11 @@ pub struct Stats {
     /// From a frame's admission to its decode report, in microseconds.
     pub decode_delay_last_us: u64,
     pub decode_delay_max_us: u64,
+    /// Clipboard messages read from the server and written to it, and the
+    /// payload bytes written (task 11).
+    pub clipboard_messages_received: u64,
+    pub clipboard_messages_sent: u64,
+    pub clipboard_bytes_sent: u64,
 }
 
 #[derive(Default)]
@@ -246,6 +263,9 @@ struct Counters {
     pings_sent: AtomicU64,
     decode_delay_last_us: AtomicU64,
     decode_delay_max_us: AtomicU64,
+    clipboard_messages_received: AtomicU64,
+    clipboard_messages_sent: AtomicU64,
+    clipboard_bytes_sent: AtomicU64,
 }
 
 fn bump(counter: &AtomicU64) {
@@ -306,6 +326,36 @@ pub struct Control {
 pub struct Driver {
     control: Arc<Control>,
     input: mpsc::Receiver<ClientMsg>,
+    clipboard: Option<ClipboardPort>,
+}
+
+/// The driver's ends of the clipboard link.
+struct ClipboardPort {
+    /// Unbounded, so the session never waits for the engine; `budget`
+    /// bounds it instead.
+    to_engine: mpsc::UnboundedSender<(ClipboardMsg, Bytes)>,
+    budget: Arc<InboundBudget>,
+    from_engine: mpsc::Receiver<(ClipboardMsg, Bytes)>,
+}
+
+impl Driver {
+    /// Route clipboard messages to a clipboard engine; its ends are returned
+    /// for [`crate::clipboard::run`]. They close when the session ends.
+    pub fn attach_clipboard(&mut self) -> PeerLink {
+        let (to_engine, from_server) = mpsc::unbounded_channel();
+        let (to_server, from_engine) = gliff_transport::clipboard::outbound_channel();
+        let budget = Arc::new(InboundBudget::default());
+        self.clipboard = Some(ClipboardPort {
+            to_engine,
+            budget: budget.clone(),
+            from_engine,
+        });
+        PeerLink {
+            from_server,
+            budget,
+            to_server,
+        }
+    }
 }
 
 impl Control {
@@ -334,6 +384,7 @@ impl Control {
         let driver = Driver {
             control: control.clone(),
             input: input_rx,
+            clipboard: None,
         };
         (control, driver)
     }
@@ -460,6 +511,9 @@ impl Control {
             in_flight_frames,
             decode_delay_last_us: get(&c.decode_delay_last_us),
             decode_delay_max_us: get(&c.decode_delay_max_us),
+            clipboard_messages_received: get(&c.clipboard_messages_received),
+            clipboard_messages_sent: get(&c.clipboard_messages_sent),
+            clipboard_bytes_sent: get(&c.clipboard_bytes_sent),
         }
     }
 
@@ -534,7 +588,11 @@ where
     W: AsyncWrite + Unpin,
     T: From<Delivery>,
 {
-    let Driver { control, input } = driver;
+    let Driver {
+        control,
+        input,
+        clipboard,
+    } = driver;
     let started = control.started.swap(true, Ordering::AcqRel);
     assert!(!started, "a Control drives one session");
     let mut session = Session {
@@ -548,6 +606,7 @@ where
         writer: Framed::new(writer),
         control: control.clone(),
         input,
+        clipboard,
         cancel: control.cancel.subscribe(),
         deliveries,
         writing: false,
@@ -612,6 +671,7 @@ struct Session<R, W, T> {
     writer: Framed<W>,
     control: Arc<Control>,
     input: mpsc::Receiver<ClientMsg>,
+    clipboard: Option<ClipboardPort>,
     cancel: watch::Receiver<bool>,
     deliveries: mpsc::Sender<T>,
     /// A write is in progress; still set if cancellation interrupted it.
@@ -628,6 +688,7 @@ enum Step {
     Cancel,
     Wake,
     Input(ClientMsg),
+    Clipboard(ClipboardMsg, Bytes),
     Event(Result<ServerEvent, SessionError>),
     Ping,
 }
@@ -672,11 +733,19 @@ where
                 .control
                 .heard()
                 .max(self.pinged.unwrap_or(self.control.heard()));
+            let clipboard_out = self.clipboard.as_mut().map(|c| &mut c.from_engine);
             let step = tokio::select! {
                 biased;
                 _ = self.cancel.wait_for(|c| *c) => Step::Cancel,
                 _ = self.control.wake.notified() => Step::Wake,
                 Some(msg) = self.input.recv() => Step::Input(msg),
+                // After acks (flushed above) and input, one message per turn.
+                Some((msg, payload)) = async {
+                    match clipboard_out {
+                        Some(rx) => rx.recv().await,
+                        None => std::future::pending().await,
+                    }
+                } => Step::Clipboard(msg, payload),
                 event = self.reader.next_event(), if can_read => Step::Event(event),
                 _ = tokio::time::sleep_until(quiet_since + PING_AFTER), if streaming => Step::Ping,
             };
@@ -694,6 +763,18 @@ where
                 Step::Input(msg) => {
                     self.write(&msg).await?;
                     bump(&self.control.counters.inputs_sent);
+                }
+                Step::Clipboard(msg, payload) => {
+                    let msg = ClientMsg::from(msg);
+                    self.writing = true;
+                    self.writer
+                        .write_msg_with_payloads(&msg, &[&payload])
+                        .await?;
+                    self.writing = false;
+                    let c = &self.control.counters;
+                    bump(&c.clipboard_messages_sent);
+                    c.clipboard_bytes_sent
+                        .fetch_add(payload.len() as u64, Ordering::Relaxed);
                 }
                 Step::Event(Err(SessionError::Transport(gliff_transport::Error::Closed))) => {
                     return self.close(config.drain_on_close).await;
@@ -771,9 +852,26 @@ where
                 return Ok(Ok(()));
             }
             ServerEvent::Pong { .. } => return Ok(Ok(())),
-            // Task 11 routes these to gliff_transport::clipboard; no
-            // clipboard feature is advertised until then.
-            ServerEvent::Clipboard { .. } => return Ok(Ok(())),
+            // To the clipboard engine, if any; upstream defines no
+            // clipboard feature to advertise.
+            ServerEvent::Clipboard { msg, data } => {
+                bump(&self.control.counters.clipboard_messages_received);
+                let Some(port) = &self.clipboard else {
+                    return Ok(Ok(()));
+                };
+                // Never waits: frame acks, pongs and input go on. A server
+                // flooding a stalled engine ends the session instead.
+                let data = data.unwrap_or_default();
+                if !port.budget.admit(data.len()) {
+                    return Err(SessionError::ClipboardOverload);
+                }
+                // An engine that stopped is not an error for the video.
+                let len = data.len();
+                if port.to_engine.send((msg, data)).is_err() {
+                    port.budget.release(len);
+                }
+                return Ok(Ok(()));
+            }
             ServerEvent::HelloAck {
                 session,
                 outputs,

@@ -4,11 +4,18 @@
 //! upstream wire types. See `docs/04-build-rust-swift-bridge/bridge-contract.md`
 //! for thread ownership, delivery order, budgets and teardown.
 
+mod clipboard;
 mod monitors;
 mod session;
 mod ssh;
 mod types;
 
+pub use clipboard::{
+    clipboard_fetch_error_message, ClipboardDelegate, ClipboardFetchError, ClipboardFetchResult,
+    ClipboardOptions, ClipboardStats, ClipboardTransfer, ClipboardTransferState,
+    LocalClipboardOffer, LocalClipboardOffered, LocalClipboardRead, RemoteClipboardFiles,
+    RemoteClipboardOffer,
+};
 pub use monitors::{
     CheckUnavailable, HostMonitors, OrphanCheck, OrphanRemoval, OrphanedOutput, OutputRemoval,
     RemovalOutcome,

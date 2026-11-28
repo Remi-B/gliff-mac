@@ -220,6 +220,52 @@ import Testing
         for _ in 0..<200 where seen.count < 4 { try? await Task.sleep(for: .milliseconds(5)) }
         #expect(seen == ["pos 2", "shape 7", "pos 4", "error"])
     }
+
+    /// Task 11: the relay doubles as the clipboard delegate. A fetch result
+    /// reaches `fetched` on the clipboard thread, then the main actor as an
+    /// event before `.ended`, and the relay is released after the end.
+    @Test @MainActor func clipboardEventsPrecedeTheEndAndReleaseTheRelay() async throws {
+        let fixture = try #require(Fixture.all.first { $0.name == "synthetic-single420" })
+        let cache = FileManager.default.temporaryDirectory.appending(path: "gliff-bridge-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: cache) }
+        var session: GliffSession? = try GliffSession(
+            target: .replay(stream: fixture.stream), options: SessionOptions(chroma: [.single420]))
+        let fetchedOffMain = OSAllocatedCounter()
+        let ended = AsyncStream<Void>.makeStream()
+        var events: [String] = []
+        var relay: SessionRelay? = SessionRelay(
+            video: { _ in },
+            events: { event in
+                switch event {
+                case .clipboard(.fetchFinished(_, .failed(.replaced))): events.append("fetch replaced")
+                case .clipboard: events.append("clipboard")
+                case .ended:
+                    events.append("ended")
+                    ended.continuation.yield()
+                default: break
+                }
+            },
+            fetched: { _, _ in
+                if currentThreadName() == "gliff-clipboard" { fetchedOffMain.increment() }
+            })
+        weak var released = relay
+        try session!.attachClipboard(
+            delegate: relay!, options: ClipboardOptions(enabled: true, cacheDirectory: cache.path))
+        // No remote offer yet: the fetch is refused on the clipboard thread.
+        _ = try session!.fetchRemoteClipboard(serial: 1, mimeType: "text/plain")
+        try session!.start(delegate: relay!)
+        relay = nil
+        for _ in 0..<500 where events.isEmpty { try await Task.sleep(for: .milliseconds(2)) }
+        session!.cancel()
+        var iterator = ended.stream.makeAsyncIterator()
+        await iterator.next()
+        #expect(events == ["fetch replaced", "ended"])
+        #expect(fetchedOffMain.value == 1)
+        #expect(session!.clipboardStats().activeFetches == 0)
+        session = nil
+        for _ in 0..<500 where released != nil { try await Task.sleep(for: .milliseconds(2)) }
+        #expect(released == nil)
+    }
 }
 
 // MARK: - Helpers
