@@ -195,18 +195,18 @@
       "role": "current-pin",
       "result": "qualified",
       "reason": "every required gate passed; human review decides the merge",
-      "date": "2026-10-31T01:48:15Z",
+      "date": "2026-11-28T13:07:46Z",
       "upstream": {
-        "sha": "58c742452ded3f10a2ce61f60eb4845f18205e29",
-        "describe": "v0.4.1",
-        "lockfile_sha256": "0dfd5f89b00821d8e5235cf52b39746aa66b0d3160b8ca648a04c89adaf2584b"
+        "sha": "9d93732ae3fd4319e071feeecf38ab2cfc19edfc",
+        "describe": "v0.4.3",
+        "lockfile_sha256": "066f53c5e14a73453519af6a39ccb666e289e06ca9c12a043c5e52af5002e4d9"
       },
       "client": {
         "source_shas": [
-          "94da0dc88f9cfaf74d71164e3bb249c80155709e"
+          "8e8897c79f3dfb2d94346c60f3cb67a4b698ee0d"
         ],
         "dirty": false,
-        "lockfile_sha256": "6ce1bad1b88658a2a8179fd2e8ad765822fe27bd48605d7adbfaedc057911318"
+        "lockfile_sha256": "70db74b6dbd20a515376cb8054f8f4a48053fa7081eeca96189326fb7fe55236"
       },
       "protocol": {
         "version": 1,
@@ -218,37 +218,30 @@
           "os": "macOS 27.0.1",
           "arch": "arm64",
           "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)",
-          "xcode": "Xcode 27.1",
-          "date": "2026-10-31T01:30:08Z"
+          "xcode": "Xcode 27.2",
+          "date": "2026-11-28T12:57:04Z"
         },
         {
-          "os": "macOS 15.8.2",
-          "arch": "arm64",
-          "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)",
-          "xcode": "Xcode 16.4",
-          "date": "2026-10-31T01:35:52Z"
-        },
-        {
-          "os": "Linux 7.0.0-1017-azure",
+          "os": "Linux 7.2.11-arch1-Watanare-T2-1-t2",
           "arch": "x86_64",
           "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)",
           "xcode": null,
-          "date": "2026-10-31T01:35:37Z"
+          "date": "2026-11-28T12:57:04Z"
         },
         {
-          "os": "Linux 7.0.0-1017-azure",
+          "os": "Linux 7.2.11-arch1-Watanare-T2-1-t2",
           "arch": "x86_64",
-          "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Arch Linux rust 1:1.99.1-1)",
+          "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
           "xcode": null,
-          "date": "2026-10-31T01:35:46Z"
+          "date": "2026-11-28T13:04:37Z"
         }
       ],
       "servers": [
         {
           "host": "omarchy-mbp.local",
-          "source_sha": "58c742452ded3f10a2ce61f60eb4845f18205e29",
-          "lockfile_sha256": "0dfd5f89b00821d8e5235cf52b39746aa66b0d3160b8ca648a04c89adaf2584b",
-          "version": "gliff-server 0.4.1",
+          "source_sha": "9d93732ae3fd4319e071feeecf38ab2cfc19edfc",
+          "lockfile_sha256": "066f53c5e14a73453519af6a39ccb666e289e06ca9c12a043c5e52af5002e4d9",
+          "version": "gliff-server 0.4.3",
           "kernel": "Linux 7.2.11-arch1-Watanare-T2-1-t2 x86_64",
           "os": "Omarchy",
           "hyprland": "0.56.2",
@@ -258,7 +251,7 @@
             "--video",
             "cpu"
           ],
-          "date": "2026-10-31T01:35:51Z",
+          "date": "2026-11-28T13:02:02Z",
           "status": "passed",
           "session": {
             "chroma": "single420",
@@ -291,14 +284,14 @@
                 "fps_cap": 30
               }
             ],
-            "stream_sha256": "c93486931fdd6299a2655e43ff0aea4aee98baef9a645a3ceede8a120353fde3"
+            "stream_sha256": "304314948322ca5001b05874a9f82a414809ef8b6b32700e513878c461e3f1c3"
           }
         },
         {
           "host": "omarchy-mbp.local",
-          "source_sha": "58c742452ded3f10a2ce61f60eb4845f18205e29",
-          "lockfile_sha256": "0dfd5f89b00821d8e5235cf52b39746aa66b0d3160b8ca648a04c89adaf2584b",
-          "version": "gliff-server 0.4.1",
+          "source_sha": "9d93732ae3fd4319e071feeecf38ab2cfc19edfc",
+          "lockfile_sha256": "066f53c5e14a73453519af6a39ccb666e289e06ca9c12a043c5e52af5002e4d9",
+          "version": "gliff-server 0.4.3",
           "kernel": "Linux 7.2.11-arch1-Watanare-T2-1-t2 x86_64",
           "os": "Omarchy",
           "hyprland": "0.56.2",
@@ -309,7 +302,7 @@
             "gpu",
             "--full-chroma"
           ],
-          "date": "2026-10-31T01:36:34Z",
+          "date": "2026-11-28T13:07:29Z",
           "status": "passed",
           "session": {
             "chroma": "dual420",
@@ -342,7 +335,7 @@
                 "fps_cap": 30
               }
             ],
-            "stream_sha256": "8f495d1a37adde59bbd131299fadb696c65c79487fe2aa7271f33c2f04c5499c"
+            "stream_sha256": "9a6eb2a44d289f163e4c45b3388bebcf8cb843604c952f01342190f6873ad434"
           }
         }
       ],
@@ -370,8 +363,8 @@
         "metal-chroma": "passed",
         "remote-input": "passed",
         "displays-reconnect": "passed",
-        "clipboard": "unavailable",
-        "acceptance": "unavailable"
+        "clipboard": "passed",
+        "acceptance": "passed"
       },
       "required": [
         "app-tests",
@@ -379,6 +372,7 @@
         "apple-rust-x86_64",
         "bridge-build",
         "bridge-import",
+        "clipboard",
         "compatibility-records",
         "contract-fixtures",
         "displays-reconnect",
@@ -399,18 +393,6 @@
         "whitespace"
       ]
     },
-    "candidate": {
-      "role": "candidate",
-      "relation": "upgrade",
-      "result": "unqualified",
-      "reason": "staged; required gates have not run",
-      "date": "2026-11-28T12:36:37Z",
-      "upstream": {
-        "sha": "9d93732ae3fd4319e071feeecf38ab2cfc19edfc",
-        "describe": "v0.4.3",
-        "previous_sha": "58c742452ded3f10a2ce61f60eb4845f18205e29",
-        "lockfile_sha256": "066f53c5e14a73453519af6a39ccb666e289e06ca9c12a043c5e52af5002e4d9"
-      }
-    }
+    "candidate": null
   }
 }
