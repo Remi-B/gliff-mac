@@ -112,9 +112,7 @@ GATES = [
           "LiveSessionTests", "Dual420DecoderTests/lateHalvesAcrossAReconnectStayWithTheOldDecoder()")]]),
     ("clipboard",
      "Shared clipboard: transfers, file spool checks, opt-out, revocation and session isolation",
-     # Runs and must pass on Macs; required for qualification once the current-pin
-     # record is re-recorded with it (that needs CI's Linux gate summaries).
-     False, "macos",
+     True, "macos",
      [["cargo", "test", "--locked", "-p", "gliff-client-core", "--test", "clipboard"],
       ["cargo", "test", "--locked", "-p", "gliff-mac-core", "clipboard::"],
       ["swift", "test", "--package-path", PACKAGE, "--filter",
