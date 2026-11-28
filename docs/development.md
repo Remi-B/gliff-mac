@@ -433,3 +433,87 @@ compares printable levels and tests dead-key composition without accessing the
 compositor, GPU, input or server. It does not replace physical keyboard/live UI
 acceptance. The [task record](09-implement-remote-input/implementation-record.md)
 lists current behavior, reserved shortcuts and remaining checks.
+
+### Task 12 video and performance validation
+
+Run the local fault and fractional-presentation gate on macOS with
+`scripts/check.sh --only acceptance`. This runs the pinned protocol replay,
+liveness, session and clipboard tests, plus focused VideoToolbox, Metal and
+private-pasteboard tests. The [dated report](12-validate-performance-and-end-to-end/report-2026-11-28.md)
+gives the evidence and distinguishes runtime measurements from replay.
+
+#### Compare the encoders and replay natively
+
+The Linux probe uses the cached, clean upstream source at
+`~/.cache/gliff-mac-live/src/<pin>` and its Cargo cache. It builds in a temporary
+directory and seeds the probe lockfile from upstream's lockfile before resolving
+the diagnostic crate offline. No compositor or desktop capture is involved.
+Choose the appropriate render node explicitly when the host has several GPUs.
+
+```sh
+scripts/encoder-matrix.py USER@HOST IDENTITY --render-node /dev/dri/renderD128
+cargo build --release --locked --manifest-path tools/fixture-gen/Cargo.toml
+```
+
+By default this runs CPU and GPU, both chroma modes, static and scroll, 1080p
+and 4K, and total targets of 3 and 12 Mbit/s. Select a subset with `--pipeline`,
+`--chroma`, `--workload`, `--size` and `--bitrate`. The probe writes per-frame
+quality and encoder timing, captures, digests and build provenance under
+`build/encoder-matrix/<UTC run>/`. The encoded stream uses upstream framing and
+contains generated pictures. Use the reference manifests to compare each
+picture with the native Metal output:
+
+```sh
+matrix="$PWD/build/encoder-matrix/<UTC run>"
+gen=tools/fixture-gen/target/release/gliff-fixture-gen
+for stream in "$matrix"/*-static-*-3000000.gliffstream "$matrix"/*-scroll-gpu-dual420-12000000.gliffstream; do
+  "$gen" describe "$stream" > "${stream%.gliffstream}.json" || exit
+done
+paths="$(printf '%s\n' "$matrix"/*-static-*-3000000.gliffstream "$matrix"/*-scroll-gpu-dual420-12000000.gliffstream | paste -sd : -)"
+TEST_RUNNER_GLIFF_PROFILE_REPLAY=1 TEST_RUNNER_GLIFF_LIVE_STREAMS="$paths" \
+  scripts/test-app.sh '-only-testing:GliffMacTests/Dual420DecoderTests/recordedLiveStreamsDecodeNatively()'
+```
+
+The opt-in test prints per-case `replay-metrics` JSON. Its serial decode
+samples, first-picture interval, CPU usage, process RSS, encoded payload bytes,
+bridge leases and offscreen GPU command time are local measurements.
+Replay drains as fast as possible and has no network or display cadence.
+A missing manifest uses the Swift CPU conversion oracle and is much slower.
+
+#### Controlled LAN capture
+
+```sh
+scripts/live-video-check.py USER@HOST IDENTITY --seconds 8 --frames 100
+```
+
+Requires the cached pinned server binary, an unlocked Hyprland 0.56 session,
+`cc`, Cairo, Wayland headers/scanner, layer-shell protocol XML, `grim` and
+ImageMagick. The helper creates a named headless output and attaches synthetic
+content to that exact Wayland output. It verifies scale and resolution. The
+static case compares the compositor's source with the submitted pattern before
+it starts a capture. It asks the server to mirror only that named virtual
+output. The results include requested and negotiated modes, macOS arrival
+times, payload bytes and a reference decode manifest. Static source and
+reference images are stored under `build/live-video/<UTC run>/`. The
+recorder's elapsed time includes SSH, remote setup and the first capture.
+Use frame arrival differences on the Mac and encode intervals on the server
+as separate measurements. Both Linux scripts acquire the shared Omarchy lock.
+
+#### Rehearse a candidate without moving the branch pin
+
+When the real submodule must stay read-only, export the client into a private
+directory under `build/` with `git archive HEAD`. Fetch the candidate into a
+bare Git repository under `build/`, then export it into the scratch client's
+`vendor/gliff` directory using `git archive <candidate>`. In the scratch
+source tree, write the candidate SHA to `upstream-revision`, then run:
+
+```sh
+cargo update --offline -p gliff-proto -p gliff-transport
+cargo test --locked -p gliff-client-core --test protocol_surface --test replay --test clipboard
+cargo test --locked -p gliff-mac-core ssh::
+```
+
+Repeat the tests after restoring the pinned source archive, revision file and
+original app lockfile. This exercises the Rust dependency change and rollback
+in isolation. The normal staging, qualification and live checks remain part
+of the [upstream update runbook](03-automate-upstream-sync-and-compatibility/upstream-update-workflow.md).

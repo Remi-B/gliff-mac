@@ -1,6 +1,11 @@
 # Task 12 implementation record
 
-Only the SSH multi-hop subtask is recorded so far. Branch `task/ssh-multi-hop`, cut from
+The [2026-11-28 report](report-2026-11-28.md) records the encoder matrix,
+native presentation measurements, regression gate, candidate rehearsal and
+unavailable scenarios. Its [evidence](evidence/performance.json) contains
+per-case metrics and exact provenance.
+
+The SSH multi-hop subtask originally used branch `task/ssh-multi-hop`, cut from
 `feat/validation-and-performance` (equal to `main` at `f1f7968`). Upstream stays
 unmodified at `58c742452ded3f10a2ce61f60eb4845f18205e29` (Gliff 0.4.1).
 

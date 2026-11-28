@@ -1,0 +1,971 @@
+{
+  "schema": 1,
+  "date": "2026-11-28",
+  "client": {
+    "source_sha": "c27d9f7b2078b0858d570058d7db6774be7623de",
+    "app_version": "0.1.0 (1), Debug",
+    "hardware": "Mac16,7 Apple M4 Pro 48 GiB",
+    "os": "macOS 27.0.1 (26A434) arm64",
+    "xcode": "27.2 (27B52)",
+    "swift": "6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
+    "rustc": "1.90.0 (1159e78c4 2025-09-14)",
+    "openssh": "10.3p1",
+    "app_lockfile_sha256": "6ce1bad1b88658a2a8179fd2e8ad765822fe27bd48605d7adbfaedc057911318",
+    "recorder_lockfile_sha256": "8ce33a64f6168b2c7db0a4b29f67b2a9304a03b2da9fa77be278a4a0242af1b6"
+  },
+  "server_and_encoders": {
+    "source_sha": "58c742452ded3f10a2ce61f60eb4845f18205e29",
+    "version": "0.4.1",
+    "lockfile_sha256": "0dfd5f89b00821d8e5235cf52b39746aa66b0d3160b8ca648a04c89adaf2584b",
+    "cached_server_sha256": "796866cbb7d4736b6763e1c1e243384ea310468025c8abb71a4e6e575c58742c",
+    "probe_lockfile_sha256": "28f4c0c0ca20bdcf7f8c3c80ac515b71393c34759837cadb22c136bbeb433d61",
+    "probe_binary_sha256": "51dc2d09189a83b3891c3223f7809507cd0870749dd928852d2fbb5a3f34d2ba",
+    "rustc": "1.90.0 (1159e78c4 2025-09-14)",
+    "host": "Omarchy Linux x86_64 7.2.11-arch1-Watanare-T2-1-t2",
+    "gpu": "Intel UHD 630, /dev/dri/renderD128, Vulkan + VA-API",
+    "hyprland": "0.56.2-4",
+    "intel_media_driver": "26.3.5-1",
+    "mesa": "26.2.5-1",
+    "offline_probe_openh264": "0.9.8",
+    "reference_manifest_openh264": "0.9.9"
+  },
+  "offline_encoder_matrix": {
+    "status": "passed",
+    "frames_per_case": 36,
+    "nominal_fps": 30,
+    "gpu_vbv_ms": 500,
+    "cases": {
+      "1920x1080-scroll-cpu-dual420-12000000": {
+        "frames": 36,
+        "codec_api": "OpenH264",
+        "first_text_and_colour_psnr_db": [
+          32.152,
+          34.022
+        ],
+        "tail_text_and_colour_psnr_db": [
+          41.113,
+          43.309
+        ],
+        "text_stabilization_frame": null,
+        "encode_ms_p50": 59.146,
+        "encode_ms_p95": 71.457,
+        "bitstream_bytes": 1656618,
+        "payload_mbit_s_at_30fps": 11.044,
+        "first_access_unit_bytes": 373439,
+        "keyframes": 1,
+        "stream_sha256": "204a701d8f48d136baba40a6db81c6dface95c0baccf970dcb23df5e573be5e0"
+      },
+      "1920x1080-scroll-cpu-dual420-3000000": {
+        "frames": 36,
+        "codec_api": "OpenH264",
+        "first_text_and_colour_psnr_db": [
+          30.681,
+          32.364
+        ],
+        "tail_text_and_colour_psnr_db": [
+          31.223,
+          35.173
+        ],
+        "text_stabilization_frame": 1,
+        "encode_ms_p50": 49.655,
+        "encode_ms_p95": 67.203,
+        "bitstream_bytes": 702774,
+        "payload_mbit_s_at_30fps": 4.685,
+        "first_access_unit_bytes": 332178,
+        "keyframes": 1,
+        "stream_sha256": "7afa44e8f14228b3879afc1d0e4be20fc7caabecec4456c0157f533fa5237aa7"
+      },
+      "1920x1080-scroll-cpu-single420-12000000": {
+        "frames": 36,
+        "codec_api": "OpenH264",
+        "first_text_and_colour_psnr_db": [
+          32.437,
+          11.83
+        ],
+        "tail_text_and_colour_psnr_db": [
+          43.439,
+          11.832
+        ],
+        "text_stabilization_frame": 19,
+        "encode_ms_p50": 41.614,
+        "encode_ms_p95": 50.762,
+        "bitstream_bytes": 1357494,
+        "payload_mbit_s_at_30fps": 9.05,
+        "first_access_unit_bytes": 390039,
+        "keyframes": 1,
+        "stream_sha256": "7c21df6f0da08de012439d339cd542cabc5c3ba4bab2c7449e30e050ae00cefc"
+      },
+      "1920x1080-scroll-cpu-single420-3000000": {
+        "frames": 36,
+        "codec_api": "OpenH264",
+        "first_text_and_colour_psnr_db": [
+          31.1,
+          11.792
+        ],
+        "tail_text_and_colour_psnr_db": [
+          32.681,
+          11.792
+        ],
+        "text_stabilization_frame": 32,
+        "encode_ms_p50": 33.835,
+        "encode_ms_p95": 40.29,
+        "bitstream_bytes": 502021,
+        "payload_mbit_s_at_30fps": 3.347,
+        "first_access_unit_bytes": 338275,
+        "keyframes": 1,
+        "stream_sha256": "19d6d63c1693e32fb2f57f97e2513ce02701614c5137120315a8474fa9cca9fb"
+      },
+      "1920x1080-scroll-gpu-dual420-12000000": {
+        "frames": 36,
+        "codec_api": "va-api",
+        "first_text_and_colour_psnr_db": [
+          26.87,
+          30.096
+        ],
+        "tail_text_and_colour_psnr_db": [
+          37.917,
+          40.987
+        ],
+        "text_stabilization_frame": 30,
+        "encode_ms_p50": 10.478,
+        "encode_ms_p95": 18.046,
+        "bitstream_bytes": 1506981,
+        "payload_mbit_s_at_30fps": 10.047,
+        "first_access_unit_bytes": 208007,
+        "keyframes": 1,
+        "stream_sha256": "a9b711374b053cea420312b43d56fb40dcb045fff7288a460cb9c8e68f488f1e"
+      },
+      "1920x1080-scroll-gpu-dual420-3000000": {
+        "frames": 36,
+        "codec_api": "va-api",
+        "first_text_and_colour_psnr_db": [
+          8.256,
+          14.009
+        ],
+        "tail_text_and_colour_psnr_db": [
+          20.55,
+          25.31
+        ],
+        "text_stabilization_frame": 32,
+        "encode_ms_p50": 10.844,
+        "encode_ms_p95": 18.469,
+        "bitstream_bytes": 407073,
+        "payload_mbit_s_at_30fps": 2.714,
+        "first_access_unit_bytes": 24137,
+        "keyframes": 1,
+        "stream_sha256": "85604f56dce4420e5ea4eba32c5085cd65b90a69cb8237ed3d067cbd259b4b00"
+      },
+      "1920x1080-scroll-gpu-single420-12000000": {
+        "frames": 36,
+        "codec_api": "va-api",
+        "first_text_and_colour_psnr_db": [
+          42.035,
+          11.819
+        ],
+        "tail_text_and_colour_psnr_db": [
+          44.004,
+          11.828
+        ],
+        "text_stabilization_frame": 35,
+        "encode_ms_p50": 7.916,
+        "encode_ms_p95": 14.449,
+        "bitstream_bytes": 1425255,
+        "payload_mbit_s_at_30fps": 9.502,
+        "first_access_unit_bytes": 372799,
+        "keyframes": 1,
+        "stream_sha256": "583e7d339c69303d2e11fa120eb8a19d5379e4312463cb14844f286305c9cc13"
+      },
+      "1920x1080-scroll-gpu-single420-3000000": {
+        "frames": 36,
+        "codec_api": "va-api",
+        "first_text_and_colour_psnr_db": [
+          18.805,
+          11.495
+        ],
+        "tail_text_and_colour_psnr_db": [
+          27.129,
+          11.81
+        ],
+        "text_stabilization_frame": 33,
+        "encode_ms_p50": 7.891,
+        "encode_ms_p95": 12.328,
+        "bitstream_bytes": 452863,
+        "payload_mbit_s_at_30fps": 3.019,
+        "first_access_unit_bytes": 86777,
+        "keyframes": 1,
+        "stream_sha256": "a224b58c540df25becb870f9be276823d3ca704d58f4991de853c080c38f5751"
+      },
+      "1920x1080-static-cpu-dual420-12000000": {
+        "frames": 36,
+        "codec_api": "OpenH264",
+        "first_text_and_colour_psnr_db": [
+          32.152,
+          34.022
+        ],
+        "tail_text_and_colour_psnr_db": [
+          44.395,
+          44.727
+        ],
+        "text_stabilization_frame": 29,
+        "encode_ms_p50": 59.125,
+        "encode_ms_p95": 93.786,
+        "bitstream_bytes": 1021359,
+        "payload_mbit_s_at_30fps": 6.809,
+        "first_access_unit_bytes": 373439,
+        "keyframes": 1,
+        "stream_sha256": "a733da9d89639129c8d5b1d6c2074394a7845a73e1edaa80e75f8d5bba2c9957"
+      },
+      "1920x1080-static-cpu-dual420-3000000": {
+        "frames": 36,
+        "codec_api": "OpenH264",
+        "first_text_and_colour_psnr_db": [
+          30.681,
+          32.364
+        ],
+        "tail_text_and_colour_psnr_db": [
+          31.51,
+          35.285
+        ],
+        "text_stabilization_frame": 1,
+        "encode_ms_p50": 56.368,
+        "encode_ms_p95": 70.791,
+        "bitstream_bytes": 504906,
+        "payload_mbit_s_at_30fps": 3.366,
+        "first_access_unit_bytes": 332178,
+        "keyframes": 1,
+        "stream_sha256": "e33aad9f168f7ba609ea6e7705ff0e926372941f4a6e6d80a41895a508e148eb"
+      },
+      "1920x1080-static-cpu-single420-12000000": {
+        "frames": 36,
+        "codec_api": "OpenH264",
+        "first_text_and_colour_psnr_db": [
+          32.437,
+          11.83
+        ],
+        "tail_text_and_colour_psnr_db": [
+          43.823,
+          11.833
+        ],
+        "text_stabilization_frame": 15,
+        "encode_ms_p50": 30.345,
+        "encode_ms_p95": 39.665,
+        "bitstream_bytes": 927391,
+        "payload_mbit_s_at_30fps": 6.183,
+        "first_access_unit_bytes": 390039,
+        "keyframes": 1,
+        "stream_sha256": "098a2a279ed22f72563834fc6c97e6015d516ceabc9f9acf53003e4ce3f7901f"
+      },
+      "1920x1080-static-cpu-single420-3000000": {
+        "frames": 36,
+        "codec_api": "OpenH264",
+        "first_text_and_colour_psnr_db": [
+          31.1,
+          11.792
+        ],
+        "tail_text_and_colour_psnr_db": [
+          35.905,
+          11.812
+        ],
+        "text_stabilization_frame": null,
+        "encode_ms_p50": 25.886,
+        "encode_ms_p95": 39.378,
+        "bitstream_bytes": 474629,
+        "payload_mbit_s_at_30fps": 3.164,
+        "first_access_unit_bytes": 338275,
+        "keyframes": 1,
+        "stream_sha256": "c7612cbf5ae99c327479aa6c5a66ff5b64f46d81a480b232866194a169a084d7"
+      },
+      "1920x1080-static-gpu-dual420-12000000": {
+        "frames": 36,
+        "codec_api": "va-api",
+        "first_text_and_colour_psnr_db": [
+          26.87,
+          30.096
+        ],
+        "tail_text_and_colour_psnr_db": [
+          44.664,
+          44.684
+        ],
+        "text_stabilization_frame": 33,
+        "encode_ms_p50": 10.149,
+        "encode_ms_p95": 15.774,
+        "bitstream_bytes": 1425511,
+        "payload_mbit_s_at_30fps": 9.503,
+        "first_access_unit_bytes": 208007,
+        "keyframes": 1,
+        "stream_sha256": "897a3ab4ee6dcc6a0c224ad84c8a9be76c50c736bb9821559a011269f1b0b8e1"
+      },
+      "1920x1080-static-gpu-dual420-3000000": {
+        "frames": 36,
+        "codec_api": "va-api",
+        "first_text_and_colour_psnr_db": [
+          8.256,
+          14.009
+        ],
+        "tail_text_and_colour_psnr_db": [
+          22.93,
+          24.721
+        ],
+        "text_stabilization_frame": 33,
+        "encode_ms_p50": 9.561,
+        "encode_ms_p95": 21.099,
+        "bitstream_bytes": 385811,
+        "payload_mbit_s_at_30fps": 2.572,
+        "first_access_unit_bytes": 24137,
+        "keyframes": 1,
+        "stream_sha256": "54e9b13976c193674a25861e0bb8e29a7bb81531a9465fe420e7ef6688e99a1c"
+      },
+      "1920x1080-static-gpu-single420-12000000": {
+        "frames": 36,
+        "codec_api": "va-api",
+        "first_text_and_colour_psnr_db": [
+          42.035,
+          11.819
+        ],
+        "tail_text_and_colour_psnr_db": [
+          44.31,
+          11.828
+        ],
+        "text_stabilization_frame": 17,
+        "encode_ms_p50": 7.557,
+        "encode_ms_p95": 13.326,
+        "bitstream_bytes": 1425256,
+        "payload_mbit_s_at_30fps": 9.502,
+        "first_access_unit_bytes": 372799,
+        "keyframes": 1,
+        "stream_sha256": "2ec2431ca5078908a237bca6be0cf209173909918499952fbbaaee792ce53555"
+      },
+      "1920x1080-static-gpu-single420-3000000": {
+        "frames": 36,
+        "codec_api": "va-api",
+        "first_text_and_colour_psnr_db": [
+          18.805,
+          11.495
+        ],
+        "tail_text_and_colour_psnr_db": [
+          31.528,
+          11.808
+        ],
+        "text_stabilization_frame": 32,
+        "encode_ms_p50": 7.562,
+        "encode_ms_p95": 11.626,
+        "bitstream_bytes": 405339,
+        "payload_mbit_s_at_30fps": 2.702,
+        "first_access_unit_bytes": 86777,
+        "keyframes": 1,
+        "stream_sha256": "ffe5aaed159b3d7be50a176fdcb3ce490e026907563185a2586c9b8d8e62d1c7"
+      },
+      "3840x2160-scroll-cpu-dual420-12000000": {
+        "frames": 36,
+        "codec_api": "OpenH264",
+        "first_text_and_colour_psnr_db": [
+          30.752,
+          32.537
+        ],
+        "tail_text_and_colour_psnr_db": [
+          30.912,
+          36.956
+        ],
+        "text_stabilization_frame": 0,
+        "encode_ms_p50": 155.114,
+        "encode_ms_p95": 231.967,
+        "bitstream_bytes": 2480782,
+        "payload_mbit_s_at_30fps": 16.539,
+        "first_access_unit_bytes": 1247210,
+        "keyframes": 1,
+        "stream_sha256": "47952b42329005631af4c7b57c12d2e7305905db3726e78f1dd13193f72f1882"
+      },
+      "3840x2160-scroll-cpu-dual420-3000000": {
+        "frames": 36,
+        "codec_api": "OpenH264",
+        "first_text_and_colour_psnr_db": [
+          30.084,
+          29.437
+        ],
+        "tail_text_and_colour_psnr_db": [
+          30.291,
+          34.059
+        ],
+        "text_stabilization_frame": 0,
+        "encode_ms_p50": 153.068,
+        "encode_ms_p95": 248.62,
+        "bitstream_bytes": 1674927,
+        "payload_mbit_s_at_30fps": 11.166,
+        "first_access_unit_bytes": 1165513,
+        "keyframes": 1,
+        "stream_sha256": "4e0f1baf849ccfab867baf18f5177ac61b3bab1ce112939e7dc3e5016e9a8cf8"
+      },
+      "3840x2160-scroll-cpu-single420-12000000": {
+        "frames": 36,
+        "codec_api": "OpenH264",
+        "first_text_and_colour_psnr_db": [
+          31.188,
+          11.787
+        ],
+        "tail_text_and_colour_psnr_db": [
+          32.824,
+          11.805
+        ],
+        "text_stabilization_frame": null,
+        "encode_ms_p50": 114.098,
+        "encode_ms_p95": 152.379,
+        "bitstream_bytes": 1854422,
+        "payload_mbit_s_at_30fps": 12.363,
+        "first_access_unit_bytes": 1301073,
+        "keyframes": 1,
+        "stream_sha256": "014a0136014990cc753a9e4d3b3cac555dcb21e280803997d0a565e55317a2d2"
+      },
+      "3840x2160-scroll-cpu-single420-3000000": {
+        "frames": 36,
+        "codec_api": "OpenH264",
+        "first_text_and_colour_psnr_db": [
+          30.444,
+          11.795
+        ],
+        "tail_text_and_colour_psnr_db": [
+          30.286,
+          11.798
+        ],
+        "text_stabilization_frame": 0,
+        "encode_ms_p50": 113.501,
+        "encode_ms_p95": 129.085,
+        "bitstream_bytes": 1503024,
+        "payload_mbit_s_at_30fps": 10.02,
+        "first_access_unit_bytes": 1203231,
+        "keyframes": 1,
+        "stream_sha256": "3d6ad877019381231abd116819c690e26c0e417f7bef7374fde3a4dadce4b3bf"
+      },
+      "3840x2160-scroll-gpu-dual420-12000000": {
+        "frames": 36,
+        "codec_api": "va-api",
+        "first_text_and_colour_psnr_db": [
+          8.247,
+          13.948
+        ],
+        "tail_text_and_colour_psnr_db": [
+          18.56,
+          24.424
+        ],
+        "text_stabilization_frame": 15,
+        "encode_ms_p50": 39.085,
+        "encode_ms_p95": 55.434,
+        "bitstream_bytes": 1425510,
+        "payload_mbit_s_at_30fps": 9.503,
+        "first_access_unit_bytes": 79560,
+        "keyframes": 1,
+        "stream_sha256": "cce79f01c12ae5b4b63542054c7b6720f56c8f7557b560d3803ce550f899bf6c"
+      },
+      "3840x2160-scroll-gpu-dual420-3000000": {
+        "frames": 36,
+        "codec_api": "va-api",
+        "first_text_and_colour_psnr_db": [
+          8.247,
+          12.929
+        ],
+        "tail_text_and_colour_psnr_db": [
+          8.247,
+          14.056
+        ],
+        "text_stabilization_frame": 0,
+        "encode_ms_p50": 34.273,
+        "encode_ms_p95": 46.571,
+        "bitstream_bytes": 367808,
+        "payload_mbit_s_at_30fps": 2.452,
+        "first_access_unit_bytes": 74250,
+        "keyframes": 1,
+        "stream_sha256": "972ee96192ac37d5e3598225f983cc32de4d0567e718d0a02a022a4c06985501"
+      },
+      "3840x2160-scroll-gpu-single420-12000000": {
+        "frames": 36,
+        "codec_api": "va-api",
+        "first_text_and_colour_psnr_db": [
+          18.856,
+          11.311
+        ],
+        "tail_text_and_colour_psnr_db": [
+          28.332,
+          11.791
+        ],
+        "text_stabilization_frame": 32,
+        "encode_ms_p50": 30.712,
+        "encode_ms_p95": 47.069,
+        "bitstream_bytes": 1810012,
+        "payload_mbit_s_at_30fps": 12.067,
+        "first_access_unit_bytes": 336648,
+        "keyframes": 1,
+        "stream_sha256": "a168bf1459caeca03480a19e139c405c00469ab8c12f8e1340187d7c33b200fc"
+      },
+      "3840x2160-scroll-gpu-single420-3000000": {
+        "frames": 36,
+        "codec_api": "va-api",
+        "first_text_and_colour_psnr_db": [
+          8.247,
+          7.588
+        ],
+        "tail_text_and_colour_psnr_db": [
+          10.312,
+          7.797
+        ],
+        "text_stabilization_frame": null,
+        "encode_ms_p50": 42.799,
+        "encode_ms_p95": 60.36,
+        "bitstream_bytes": 478296,
+        "payload_mbit_s_at_30fps": 3.189,
+        "first_access_unit_bytes": 64165,
+        "keyframes": 1,
+        "stream_sha256": "32f43871a0fe6fbce594cdb6cfd9df730f4aaae79a824799af00f9bd602438ce"
+      },
+      "3840x2160-static-cpu-dual420-12000000": {
+        "frames": 36,
+        "codec_api": "OpenH264",
+        "first_text_and_colour_psnr_db": [
+          30.752,
+          32.537
+        ],
+        "tail_text_and_colour_psnr_db": [
+          31.568,
+          35.671
+        ],
+        "text_stabilization_frame": 1,
+        "encode_ms_p50": 219.088,
+        "encode_ms_p95": 282.779,
+        "bitstream_bytes": 1842593,
+        "payload_mbit_s_at_30fps": 12.284,
+        "first_access_unit_bytes": 1247210,
+        "keyframes": 1,
+        "stream_sha256": "c09cc27732e9503747721ee55e0d9673af7296aee9b7605106fe9f8d9b79207a"
+      },
+      "3840x2160-static-cpu-dual420-3000000": {
+        "frames": 36,
+        "codec_api": "OpenH264",
+        "first_text_and_colour_psnr_db": [
+          30.084,
+          29.437
+        ],
+        "tail_text_and_colour_psnr_db": [
+          30.853,
+          33.204
+        ],
+        "text_stabilization_frame": 1,
+        "encode_ms_p50": 209.773,
+        "encode_ms_p95": 280.884,
+        "bitstream_bytes": 1471384,
+        "payload_mbit_s_at_30fps": 9.809,
+        "first_access_unit_bytes": 1165513,
+        "keyframes": 1,
+        "stream_sha256": "65c00071ad8b5842f1ba89919c664af0bb729c98fba283cf863472ceaaa77496"
+      },
+      "3840x2160-static-cpu-single420-12000000": {
+        "frames": 36,
+        "codec_api": "OpenH264",
+        "first_text_and_colour_psnr_db": [
+          31.188,
+          11.787
+        ],
+        "tail_text_and_colour_psnr_db": [
+          35.965,
+          11.814
+        ],
+        "text_stabilization_frame": null,
+        "encode_ms_p50": 99.315,
+        "encode_ms_p95": 143.364,
+        "bitstream_bytes": 1819695,
+        "payload_mbit_s_at_30fps": 12.131,
+        "first_access_unit_bytes": 1301073,
+        "keyframes": 1,
+        "stream_sha256": "d920bc3de742d30d3f6800833599d34030f63e18f2a22b5d96b2dc2196d2957e"
+      },
+      "3840x2160-static-cpu-single420-3000000": {
+        "frames": 36,
+        "codec_api": "OpenH264",
+        "first_text_and_colour_psnr_db": [
+          30.444,
+          11.795
+        ],
+        "tail_text_and_colour_psnr_db": [
+          31.005,
+          11.795
+        ],
+        "text_stabilization_frame": 1,
+        "encode_ms_p50": 100.505,
+        "encode_ms_p95": 111.283,
+        "bitstream_bytes": 1224680,
+        "payload_mbit_s_at_30fps": 8.165,
+        "first_access_unit_bytes": 1203231,
+        "keyframes": 1,
+        "stream_sha256": "89bb79f732fabd780214d7bcd024ba915066a66380772dd7a2cf43b99fcffb71"
+      },
+      "3840x2160-static-gpu-dual420-12000000": {
+        "frames": 36,
+        "codec_api": "va-api",
+        "first_text_and_colour_psnr_db": [
+          8.247,
+          13.948
+        ],
+        "tail_text_and_colour_psnr_db": [
+          21.266,
+          23.45
+        ],
+        "text_stabilization_frame": 29,
+        "encode_ms_p50": 42.716,
+        "encode_ms_p95": 63.02,
+        "bitstream_bytes": 1504070,
+        "payload_mbit_s_at_30fps": 10.027,
+        "first_access_unit_bytes": 79560,
+        "keyframes": 1,
+        "stream_sha256": "f80692b7330cacc0aeb4c89340a4552b717a3336cef82d0bd5f1acbd00111168"
+      },
+      "3840x2160-static-gpu-dual420-3000000": {
+        "frames": 36,
+        "codec_api": "va-api",
+        "first_text_and_colour_psnr_db": [
+          8.247,
+          12.929
+        ],
+        "tail_text_and_colour_psnr_db": [
+          8.247,
+          14.013
+        ],
+        "text_stabilization_frame": 0,
+        "encode_ms_p50": 30.955,
+        "encode_ms_p95": 52.901,
+        "bitstream_bytes": 367808,
+        "payload_mbit_s_at_30fps": 2.452,
+        "first_access_unit_bytes": 74250,
+        "keyframes": 1,
+        "stream_sha256": "bc6a79a7b0a0448f7592b9b74117472ec627d74025ffc605bf5accdc8a6cfa57"
+      },
+      "3840x2160-static-gpu-single420-12000000": {
+        "frames": 36,
+        "codec_api": "va-api",
+        "first_text_and_colour_psnr_db": [
+          18.856,
+          11.311
+        ],
+        "tail_text_and_colour_psnr_db": [
+          32.128,
+          11.759
+        ],
+        "text_stabilization_frame": 32,
+        "encode_ms_p50": 27.805,
+        "encode_ms_p95": 35.371,
+        "bitstream_bytes": 1640452,
+        "payload_mbit_s_at_30fps": 10.936,
+        "first_access_unit_bytes": 336648,
+        "keyframes": 1,
+        "stream_sha256": "016f461917d675aaf9cd959ea8536a1d1b6d0ced0ed7ae647582c3382252a8f6"
+      },
+      "3840x2160-static-gpu-single420-3000000": {
+        "frames": 36,
+        "codec_api": "va-api",
+        "first_text_and_colour_psnr_db": [
+          8.247,
+          7.588
+        ],
+        "tail_text_and_colour_psnr_db": [
+          15.91,
+          11.182
+        ],
+        "text_stabilization_frame": null,
+        "encode_ms_p50": 40.932,
+        "encode_ms_p95": 57.61,
+        "bitstream_bytes": 501654,
+        "payload_mbit_s_at_30fps": 3.344,
+        "first_access_unit_bytes": 64165,
+        "keyframes": 1,
+        "stream_sha256": "589348e24513198ece8c45191ecae3786439c5e8ff3faf781aa8e9364e37e066"
+      }
+    }
+  },
+  "native_replay": {
+    "status": "passed",
+    "matching_frames": 360,
+    "cases": [
+      {
+        "bridge_max_decode_delay_us": 12387,
+        "bridge_peak_bytes": 353772,
+        "bridge_peak_frames": 4,
+        "case": "1920x1080-static-cpu-dual420-3000000",
+        "frames": 36,
+        "host_process_high_water_rss_bytes": 218775552,
+        "offscreen_75_percent_gpu_us": {
+          "p50": 496.708,
+          "p95": 502.708
+        },
+        "replay_elapsed_us": 39735.084,
+        "replay_first_picture_us": 11000.209,
+        "replay_payload_bytes": 504906,
+        "replay_process_cpu_us": 22360,
+        "serial_native_decode_us": {
+          "p50": 1173.708,
+          "p95": 1931.584
+        },
+        "matched_reference_frames": 36,
+        "first_native_and_reference_bgra_sha256": "16558b39281953d75cb9f4686e60b49c8ddcac1f15083e2eb97eb61ddf437b96"
+      },
+      {
+        "bridge_max_decode_delay_us": 9599,
+        "bridge_peak_bytes": 351551,
+        "bridge_peak_frames": 4,
+        "case": "1920x1080-static-cpu-single420-3000000",
+        "frames": 36,
+        "host_process_high_water_rss_bytes": 224624640,
+        "offscreen_75_percent_gpu_us": {
+          "p50": 457.583,
+          "p95": 460.791
+        },
+        "replay_elapsed_us": 26929.084,
+        "replay_first_picture_us": 9453.625,
+        "replay_payload_bytes": 474629,
+        "replay_process_cpu_us": 18948,
+        "serial_native_decode_us": {
+          "p50": 832.875,
+          "p95": 1733.083
+        },
+        "matched_reference_frames": 36,
+        "first_native_and_reference_bgra_sha256": "29c20bc0153cf9962c521afdef80950d1fbaa3796515a7f7b8bd69fbaa8b9117"
+      },
+      {
+        "bridge_max_decode_delay_us": 9152,
+        "bridge_peak_bytes": 82250,
+        "bridge_peak_frames": 4,
+        "case": "1920x1080-static-gpu-dual420-3000000",
+        "frames": 36,
+        "host_process_high_water_rss_bytes": 224624640,
+        "offscreen_75_percent_gpu_us": {
+          "p50": 496.167,
+          "p95": 579.5
+        },
+        "replay_elapsed_us": 34656.167,
+        "replay_first_picture_us": 6232.5,
+        "replay_payload_bytes": 385811,
+        "replay_process_cpu_us": 16220,
+        "serial_native_decode_us": {
+          "p50": 1371.459,
+          "p95": 2734.208
+        },
+        "matched_reference_frames": 36,
+        "first_native_and_reference_bgra_sha256": "411466e691f41e0dc090d17d2ea07f55993a2d6a98b522e33776546ca0ff317d"
+      },
+      {
+        "bridge_max_decode_delay_us": 7154,
+        "bridge_peak_bytes": 100600,
+        "bridge_peak_frames": 4,
+        "case": "1920x1080-static-gpu-single420-3000000",
+        "frames": 36,
+        "host_process_high_water_rss_bytes": 224624640,
+        "offscreen_75_percent_gpu_us": {
+          "p50": 457.583,
+          "p95": 639.667
+        },
+        "replay_elapsed_us": 22636.084,
+        "replay_first_picture_us": 6132.625,
+        "replay_payload_bytes": 405339,
+        "replay_process_cpu_us": 11260,
+        "serial_native_decode_us": {
+          "p50": 963.75,
+          "p95": 2619.625
+        },
+        "matched_reference_frames": 36,
+        "first_native_and_reference_bgra_sha256": "d3fae039c8640b69efa2accc5758c5777fb9a3a44a8e9af53a15ad9430c68cd1"
+      },
+      {
+        "bridge_max_decode_delay_us": 38871,
+        "bridge_peak_bytes": 1211373,
+        "bridge_peak_frames": 4,
+        "case": "3840x2160-static-cpu-dual420-3000000",
+        "frames": 36,
+        "host_process_high_water_rss_bytes": 310771712,
+        "offscreen_75_percent_gpu_us": {
+          "p50": 1857.5,
+          "p95": 2141.291
+        },
+        "replay_elapsed_us": 138271.917,
+        "replay_first_picture_us": 31876.334,
+        "replay_payload_bytes": 1471384,
+        "replay_process_cpu_us": 32869,
+        "serial_native_decode_us": {
+          "p50": 3284.458,
+          "p95": 5363.667
+        },
+        "matched_reference_frames": 36,
+        "first_native_and_reference_bgra_sha256": "af89da430b3d8df33ef48ec0521e0446d6b1763e2263ec9973713b371593d139"
+      },
+      {
+        "bridge_max_decode_delay_us": 30444,
+        "bridge_peak_bytes": 1222568,
+        "bridge_peak_frames": 4,
+        "case": "3840x2160-static-cpu-single420-3000000",
+        "frames": 36,
+        "host_process_high_water_rss_bytes": 318668800,
+        "offscreen_75_percent_gpu_us": {
+          "p50": 1675.292,
+          "p95": 1932.667
+        },
+        "replay_elapsed_us": 80687.167,
+        "replay_first_picture_us": 29282.667,
+        "replay_payload_bytes": 1224680,
+        "replay_process_cpu_us": 24710,
+        "serial_native_decode_us": {
+          "p50": 1980.458,
+          "p95": 3244.167
+        },
+        "matched_reference_frames": 36,
+        "first_native_and_reference_bgra_sha256": "0f5735562f55011b0d55511b936696bd47b3c6bc9340b0e1accb661d9daba47e"
+      },
+      {
+        "bridge_max_decode_delay_us": 22510,
+        "bridge_peak_bytes": 75684,
+        "bridge_peak_frames": 4,
+        "case": "3840x2160-static-gpu-dual420-3000000",
+        "frames": 36,
+        "host_process_high_water_rss_bytes": 318668800,
+        "offscreen_75_percent_gpu_us": {
+          "p50": 1997.375,
+          "p95": 2445.125
+        },
+        "replay_elapsed_us": 120655.042,
+        "replay_first_picture_us": 13436.25,
+        "replay_payload_bytes": 367808,
+        "replay_process_cpu_us": 18826,
+        "serial_native_decode_us": {
+          "p50": 3701.833,
+          "p95": 4198.584
+        },
+        "matched_reference_frames": 36,
+        "first_native_and_reference_bgra_sha256": "89e54584a07f880343ee4a905b52f759d63b4ac2ab5f85271fd5af6ce93e7db3"
+      },
+      {
+        "bridge_max_decode_delay_us": 14078,
+        "bridge_peak_bytes": 140561,
+        "bridge_peak_frames": 4,
+        "case": "3840x2160-static-gpu-single420-3000000",
+        "frames": 36,
+        "host_process_high_water_rss_bytes": 318668800,
+        "offscreen_75_percent_gpu_us": {
+          "p50": 1684.042,
+          "p95": 2152.292
+        },
+        "replay_elapsed_us": 66749.792,
+        "replay_first_picture_us": 8673.75,
+        "replay_payload_bytes": 501654,
+        "replay_process_cpu_us": 12930,
+        "serial_native_decode_us": {
+          "p50": 2374.541,
+          "p95": 5165.166
+        },
+        "matched_reference_frames": 36,
+        "first_native_and_reference_bgra_sha256": "0df15b27eb3ed1712e28979d9b15ba0a0a8ba59dd125b74d5b59c585e7334583"
+      },
+      {
+        "bridge_max_decode_delay_us": 11893,
+        "bridge_peak_bytes": 224868,
+        "bridge_peak_frames": 4,
+        "case": "1920x1080-scroll-gpu-dual420-12000000",
+        "frames": 36,
+        "host_process_high_water_rss_bytes": 318668800,
+        "offscreen_75_percent_gpu_us": {
+          "p50": 496.958,
+          "p95": 500.875
+        },
+        "replay_elapsed_us": 49844.958,
+        "replay_first_picture_us": 9764.708,
+        "replay_payload_bytes": 1506981,
+        "replay_process_cpu_us": 52813,
+        "serial_native_decode_us": {
+          "p50": 2150.208,
+          "p95": 3868.416
+        },
+        "matched_reference_frames": 36,
+        "first_native_and_reference_bgra_sha256": "3fea7281086b92fb7261ba0c3036f3b51ca120ce73383c772c745319f7e76c7e"
+      },
+      {
+        "bridge_max_decode_delay_us": 22703,
+        "bridge_peak_bytes": 200000,
+        "bridge_peak_frames": 4,
+        "case": "3840x2160-scroll-gpu-dual420-12000000",
+        "frames": 36,
+        "host_process_high_water_rss_bytes": 318668800,
+        "offscreen_75_percent_gpu_us": {
+          "p50": 1859.0,
+          "p95": 2257.625
+        },
+        "replay_elapsed_us": 123524.166,
+        "replay_first_picture_us": 12985.333,
+        "replay_payload_bytes": 1425510,
+        "replay_process_cpu_us": 37167,
+        "serial_native_decode_us": {
+          "p50": 4512.167,
+          "p95": 9064.5
+        },
+        "matched_reference_frames": 36,
+        "first_native_and_reference_bgra_sha256": "95273defa16db97deffd0a755c1661c766f49519b7a6b4b96f7a12f03dc868b2"
+      }
+    ]
+  },
+  "scaled_stroke_coverage": {
+    "status": "passed",
+    "scale": 0.75,
+    "old_max_code_error": 21,
+    "new_max_code_error": 1
+  },
+  "local_acceptance_faults": {
+    "status": "passed",
+    "rust_tests": 54,
+    "swift_tests": 8,
+    "checks": [
+      "truncated protocol and corrupt H.264",
+      "main and aux callback deadlines",
+      "new-generation isolation and recovery",
+      "bounded frame and drawable pressure",
+      "silent link and blocked writer",
+      "simulated free-space and spool budget failure",
+      "blocked clipboard upload with video and input progress then cancellation"
+    ],
+    "source_sha": "cccf88545b5e7a306a3f2f17b16835e19a789235"
+  },
+  "candidate_rehearsal": {
+    "sha": "9d93732ae3fd4319e071feeecf38ab2cfc19edfc",
+    "version": "0.4.3",
+    "method": "scratch source archive upgrade and restore; branch gitlink untouched",
+    "app_lockfile_sha256": "70db74b6dbd20a515376cb8054f8f4a48053fa7081eeca96189326fb7fe55236",
+    "upstream_lockfile_sha256": "066f53c5e14a73453519af6a39ccb666e289e06ca9c12a043c5e52af5002e4d9",
+    "candidate_tests_passed": 60,
+    "rollback_tests_passed": 60,
+    "live_candidate": "unavailable"
+  },
+  "unavailable": {
+    "controlled_live_matrix": "Hyprland was locked; source guard rejected the run",
+    "lan_fps_input_to_photon_and_live_stabilization": "no controlled live source",
+    "30_minute_live_soak_and_shaped_lan": "no controlled live source",
+    "original_linux_client_gui_comparison": "no equivalent isolated GUI session",
+    "intel_mac_other_versions_gpus": "hardware or runtime unavailable",
+    "production_mirror_physical_desktop": "outside synthetic-only scope",
+    "gui_verification": "deferred to owner"
+  },
+  "local_gates": {
+    "rebased_baseline": {
+      "source_sha": "d18c8163a0c9707f10ae6cee1ee45f9edfd149cf",
+      "counts": {
+        "passed": 22,
+        "unavailable": 3
+      },
+      "unavailable": [
+        "upstream-linux",
+        "live-host",
+        "acceptance"
+      ]
+    },
+    "validation": {
+      "source_sha": "c27d9f7b2078b0858d570058d7db6774be7623de",
+      "counts": {
+        "passed": 23,
+        "unavailable": 2
+      },
+      "unavailable": [
+        "upstream-linux",
+        "live-host"
+      ]
+    }
+  }
+}
