@@ -6,7 +6,7 @@ Updated on 2026-11-28. Each column lists its tasks in planned order.
 
 | Todo | In Progress | In Review | Done |
 | --- | --- | --- | --- |
-| `12` `13` | — | `11` | `01` `02` `03` `04` `05` `06` `07` `08` `09` `10` `14` |
+| `12` | — | `13` | `01` `02` `03` `04` `05` `06` `07` `08` `09` `10` `14` `11` |
 
 Planning location: this specification/plan/task collection is versioned under
 `docs/`, alongside the application build/development documentation.
@@ -104,9 +104,9 @@ as the initial baseline, then validate each subsequent pin explicitly.
 ## Ordered tasks
 
 Each task has scope, dependencies, deliverables, and acceptance criteria in its
-folder. Tasks 01–10 and 14 are **merged**, with CPU Dual420 acceptance still blocked;
-task 11 is **in review** and tasks 12–13 are **planned**. Task 14 was added after task 10 and is listed
-where it is scheduled, before task 11. The order prioritizes repository ownership,
+folder. Tasks 01–11 and 14 are **merged**, with CPU Dual420 acceptance still blocked;
+task 13 is **in review** (scoped to internal packaging) and task 12 is **planned**. Task 14
+was added after task 10 and is listed where it is scheduled, before task 11. The order prioritizes repository ownership,
 compatibility, and build risks before UI breadth.
 
 | # | Task | Depends on | Completion evidence |
@@ -122,9 +122,9 @@ compatibility, and build risks before UI breadth.
 | 09 | [implement-remote-input](09-implement-remote-input/README.md) | 07 | Focused pointer/keyboard control; escape; explicit keyboard-layout support — **merged** (#10): input, Apple-derived U.S./French maps and remote cursor implemented; native headless text/dead-key smoke passed; interactive/hardware acceptance pending |
 | 10 | [implement-displays-and-reconnection](10-implement-displays-and-reconnection/README.md) | 08, 09 | Mirror/headless modes, resize, reconnect and session cleanup — **merged** (#11): output selection, settled resize, liveness, bounded automatic reconnect, sleep/wake; live resize/mirror/kill/stall/drop/cycle checks passed; GUI resize accepted by the user; real sleep/wake acceptance pending |
 | 14 | [clean-up-orphan-monitors](14-clean-up-orphan-monitors/README.md) | 10 | Orphaned `gliff-<pid>` outputs detected after each connection and removed on confirmation (automatic setting off by default); outputs of running sessions never touched — **merged** (#13): bridge check/removal over a separate SSH command, sheet, Ignore and automatic setting; verified live on Omarchy with the unmodified server; a host without Hyprland is covered by tests only; upstream fix proposed separately |
-| 11 | [implement-shared-clipboard](11-implement-shared-clipboard/README.md) | 05, 06, 10 | On-demand text/image/file clipboard, cancellation and session isolation — **in review**: upstream's transfer engine per session, owner-window offers, revocation, opt-out, sensitive filtering, checked file spool in the app cache, progress/cancel; live Mac↔Linux probe on Omarchy; pasting with real Mac applications pending the user's check |
+| 11 | [implement-shared-clipboard](11-implement-shared-clipboard/README.md) | 05, 06, 10 | On-demand text/image/file clipboard, cancellation and session isolation — **merged** (#14): upstream's transfer engine per session, owner-window offers, revocation, opt-out, sensitive filtering, checked file spool in the app cache, progress/cancel; live Mac↔Linux probe on Omarchy; pasting with real Mac applications pending the user's check |
 | 12 | [validate-performance-and-end-to-end](12-validate-performance-and-end-to-end/README.md) | 03, 08, 09, 10, 11 | Cross-platform acceptance, measured latency/memory/quality, and [real SSH multi-hop implementation/validation](12-validate-performance-and-end-to-end/ssh-multi-hop.md) |
-| 13 | [package-and-release-macos](13-package-and-release-macos/README.md) | 12 | Tested universal app, signing/notarization workflow and release provenance |
+| 13 | [package-and-release-macos](13-package-and-release-macos/README.md) | — (internal packaging) | Universal Release ZIP, local signing, checksum and provenance for internal use. Public distribution is deferred. Task 12 tracks broader acceptance separately. |
 
 Tasks 04 and 06 can progress alongside compatible work once their prerequisites
 exist. Task 03 starts early and gains bridge, video, input, and clipboard checks as
@@ -142,9 +142,10 @@ those tasks land. Never mark an unavailable integration gate as passed.
 - **Interactive client (08–10):** full-chroma video, keyboard/pointer/scroll/cursor,
   supported layouts, display modes and reconnection. Verify against unmodified
   released and candidate upstream servers.
-- **Release candidate (11–13):** clipboard parity, reliability/performance evidence,
+- **Internal packaging (13):** universal Release app, local signing, checksum and provenance.
+- **Public release candidate (future):** clipboard parity, reliability/performance evidence,
   signed distribution and a published server compatibility matrix. Full-chroma and
-  promised keyboard-layout support are release gates, not implied future work.
+  promised keyboard-layout support are public release gates.
 
 ## Frequent upstream integration policy
 
@@ -164,7 +165,7 @@ defines the pin, evidence, patch, and rollback process.
 
 ## Completion and open decisions
 
-Release requires both Apple Silicon and Intel evidence, a supported macOS version
+Public release requires both Apple Silicon and Intel evidence, a supported macOS version
 chosen from tested API/toolchain requirements, a working Linux/Hyprland host, and
 an exercised upstream bump. No macOS build or hardware performance is claimed by
 this plan: development is running on Linux. Task 01 used an isolated temporary
@@ -174,7 +175,7 @@ Task 01 proposes macOS 13.0, Rust 1.90.0, UniFFI 0.29.4 and Xcode 16.4 / Swift 6
 language mode; task 02 confirmed the Apple dependency boundary with release builds for
 both targets (minos 13.0) and found no Linux stack in the app graph.
 Task 09 settles keyboard-layout parity (per-input-source XKB keymaps, U.S. fallback) and leaves macOS-reserved shortcuts local, without an event tap. Task
-13 settles signing identity and distribution details. Interactive password/MFA,
+13 provides local signing and packaging for internal use. Interactive password/MFA,
 Mac App Store sandboxing, IME text protocols, audio, and new video codecs require
 separate scoped decisions; they are not prerequisites for the key/agent-based
 direct-distribution client described here. Multi-session/tab polish can follow

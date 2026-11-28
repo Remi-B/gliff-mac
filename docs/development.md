@@ -309,7 +309,19 @@ Initial distribution is outside App Sandbox. The project enables hardened runtim
 as a baseline but adds no entitlements (no incoming network, capture or Apple
 events) or signing secrets. The Info.plist declares `NSLocalNetworkUsageDescription`
 for LAN servers. Task 06 validated subprocess, SSH config/agent and filesystem
-behaviour in a Finder-launched app; signing and notarization are task 13.
+behaviour in a Finder-launched app. Task 13 adds local signing for internal use.
+Public notarization is deferred.
+
+## Personal Release packaging
+
+Run `scripts/package-app.sh` on macOS to build the locked universal Release app
+and write a signed ZIP and checksum under `build/package/`. The static bridge
+is rebuilt with `GLIFF_BRIDGE_FEATURES` unset. App version and build come from the
+Xcode app target's `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION`. Update
+those settings in the committed project when cutting a new version or build.
+The packaging path is separate from `scripts/build-app.sh` and runs locally.
+See [task 13](13-package-and-release-macos/README.md) for identity selection,
+install, updates and rollback.
 
 ## GUI SSH transport and headless probe
 
