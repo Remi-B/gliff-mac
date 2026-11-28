@@ -1,7 +1,7 @@
 # Task 13 implementation record
 
 Updated 2026-11-28. Branch `feat/package-macos`. The tested archive comes from
-`dcd8d32ed300b03fe3717d72113958b88cc34343` with a clean worktree and the unmodified
+`1b480c0a0a3f` (rebased on main with task 11, review fixes included) with a clean worktree and the unmodified
 upstream pin `58c742452ded3f10a2ce61f60eb4845f18205e29` (Gliff 0.4.1).
 
 ## Bundle
@@ -35,8 +35,8 @@ macOS 27.0.1 (arm64), Xcode 27.2 (`27B52`), Rust 1.90.0.
 - `codesign --verify --deep --strict` passed before and after ZIP extraction.
   The extracted bundle reported `adhoc,runtime` and its provenance matched the
   clean commit, upstream pin and Cargo.lock. The checksum for
-  `GliffMac-0.1.0-1-dcd8d32ed300.zip` is
-  `211e1ed547ce548d751fdc0991c7579047817f38ab2ac0f1deb593e49ef96e45`.
+  `GliffMac-0.1.0-1-1b480c0a0a3f.zip` is
+  `9cbd52ef4fb687bd4b977e473b14af600d65fda7b1d5716c946b012ced282146`.
 - `open` launched the extracted app once. Launch Services reported a completed
   launch, then confirmed the app quit after a termination request. The smoke
   test exercised launch and quit only. Intel and macOS 13 were checked by build
@@ -45,3 +45,13 @@ macOS 27.0.1 (arm64), Xcode 27.2 (`27B52`), Rust 1.90.0.
   The hosted Xcode suite passed 160 tests across 23 suites. The four unavailable
   gates were upstream Linux, live host, clipboard and cross-platform acceptance.
   Full results are in `build/gates/macos-arm64.json`.
+
+## Review
+
+An Opus review found nothing blocking. Fixed in `1b480c0`: packaging now fails on
+caller `RUSTFLAGS`/`CARGO_*` overrides, takes the deployment target from the
+committed project, fails when a slice contains the live-test `GLIFF_SSH_CONFIG`
+hook or the bridge provenance reports `test_hooks`, and never replaces an
+existing archive. The docs state that a Developer ID signature made here cannot
+be notarized. The archive above was rebuilt at that commit; its extracted copy
+passed `codesign --verify --deep --strict`, launched and quit.
