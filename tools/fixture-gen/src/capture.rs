@@ -55,6 +55,17 @@ pub async fn record(opts: &mut Opts) -> Result<()> {
     let out = opts.path("--out")?;
     let resize_after: Option<u64> = opts.get("--resize-after").map(str::parse).transpose()?;
     let resize = opts.get("--resize").map(parse_size).transpose()?;
+    let frames_after_resize: Option<u64> = opts
+        .get("--frames-after-resize")
+        .map(str::parse)
+        .transpose()?;
+    if let Some(count) = frames_after_resize {
+        if count == 0 || resize_after.is_none() || resize.is_none() {
+            return Err(
+                "--frames-after-resize needs a positive count, --resize-after and --resize".into(),
+            );
+        }
+    }
     let started = Instant::now();
     let deadline = duration
         .map(|seconds| {
@@ -110,6 +121,8 @@ pub async fn record(opts: &mut Opts) -> Result<()> {
     let mut decoder: Option<gliff_sw::Decoder> = None;
     let mut seen = 0u64;
     let mut wire_frames = 0u64;
+    let mut resize_generation = None;
+    let mut seen_after_resize = 0;
     while seen < frames {
         let event = if let Some(deadline) = deadline {
             match tokio::time::timeout_at(deadline, reader.next_event()).await {
@@ -163,6 +176,13 @@ pub async fn record(opts: &mut Opts) -> Result<()> {
                                 scale: 1.0,
                             })
                             .await?;
+                        resize_generation = Some(f.generation);
+                    }
+                }
+                if resize_generation.is_some_and(|generation| f.generation > generation) {
+                    seen_after_resize += 1;
+                    if Some(seen_after_resize) == frames_after_resize {
+                        break;
                     }
                 }
             }

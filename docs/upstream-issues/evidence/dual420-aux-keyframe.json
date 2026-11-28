@@ -1,0 +1,544 @@
+{
+  "date": "2026-11-28",
+  "environment": {
+    "os": "Arch Linux",
+    "arch": "x86_64",
+    "hyprland": "0.56.2",
+    "transport": "direct SSH",
+    "headless": true
+  },
+  "builds": {
+    "unpatched": {
+      "revision": "9d93732ae3fd4319e071feeecf38ab2cfc19edfc",
+      "binary_sha256": "620cf6ad757eb695683217969561c9562057d5190ba3340cd7de0ff69bec2cf3"
+    },
+    "patched": {
+      "revision": "c0285db491c8fc7e0e36c9b5eccdb6bc691e554e",
+      "binary_sha256": "c6031ae23595baec3d4e6b3f6a4c759e54adc5093ce8c9f9702bb5ffbc46fb9a"
+    },
+    "cargo_lock_sha256": "066f53c5e14a73453519af6a39ccb666e289e06ca9c12a043c5e52af5002e4d9",
+    "version": "0.4.3"
+  },
+  "batches": {
+    "baseline": {
+      "started_at": "2026-11-28T12:38:47.933090+00:00",
+      "video": "cpu",
+      "chroma": "dual420",
+      "duration_seconds": 6,
+      "minimum_post_resize_frames": 3,
+      "counts": {
+        "incomplete_or_wrong_config": 19,
+        "passed": 4,
+        "invalid_aux_keyframe": 9
+      },
+      "case_counts": {
+        "1800x1120@1": {
+          "incomplete_or_wrong_config": 6,
+          "invalid_aux_keyframe": 2
+        },
+        "1600x1000@1": {
+          "incomplete_or_wrong_config": 7,
+          "invalid_aux_keyframe": 1
+        },
+        "1280x800@2": {
+          "passed": 4,
+          "incomplete_or_wrong_config": 1,
+          "invalid_aux_keyframe": 3
+        },
+        "1440x900@3": {
+          "incomplete_or_wrong_config": 5,
+          "invalid_aux_keyframe": 3
+        }
+      },
+      "replayed_keyframes": 46,
+      "invalid_aux_keyframes": [
+        {
+          "run": 18,
+          "case": "1600x1000@1",
+          "frame_id": 2,
+          "configs_seen": 1
+        },
+        {
+          "run": 20,
+          "case": "1440x900@3",
+          "frame_id": 2,
+          "configs_seen": 1
+        },
+        {
+          "run": 23,
+          "case": "1280x800@2",
+          "frame_id": 4,
+          "configs_seen": 2
+        },
+        {
+          "run": 24,
+          "case": "1440x900@3",
+          "frame_id": 2,
+          "configs_seen": 1
+        },
+        {
+          "run": 25,
+          "case": "1800x1120@1",
+          "frame_id": 2,
+          "configs_seen": 1
+        },
+        {
+          "run": 27,
+          "case": "1280x800@2",
+          "frame_id": 2,
+          "configs_seen": 1
+        },
+        {
+          "run": 28,
+          "case": "1440x900@3",
+          "frame_id": 2,
+          "configs_seen": 1
+        },
+        {
+          "run": 29,
+          "case": "1800x1120@1",
+          "frame_id": 2,
+          "configs_seen": 1
+        },
+        {
+          "run": 31,
+          "case": "1280x800@2",
+          "frame_id": 4,
+          "configs_seen": 2
+        }
+      ],
+      "other_failures": []
+    },
+    "patched-cpu-dual420": {
+      "started_at": "2026-11-28T12:43:40.001978+00:00",
+      "video": "cpu",
+      "chroma": "dual420",
+      "duration_seconds": 8,
+      "minimum_post_resize_frames": 2,
+      "counts": {
+        "passed": 41,
+        "incomplete_or_wrong_config": 14,
+        "record_failed": 5
+      },
+      "case_counts": {
+        "1800x1120@1": {
+          "passed": 12,
+          "record_failed": 2,
+          "incomplete_or_wrong_config": 1
+        },
+        "1600x1000@1": {
+          "passed": 9,
+          "incomplete_or_wrong_config": 5,
+          "record_failed": 1
+        },
+        "1280x800@2": {
+          "passed": 11,
+          "incomplete_or_wrong_config": 4
+        },
+        "1440x900@3": {
+          "passed": 9,
+          "incomplete_or_wrong_config": 4,
+          "record_failed": 2
+        }
+      },
+      "replayed_keyframes": 127,
+      "invalid_aux_keyframes": [],
+      "other_failures": [
+        {
+          "run": 9,
+          "case": "1800x1120@1",
+          "status": "record_failed",
+          "error": "gliff-fixture-gen: capture produced no decodable frames"
+        },
+        {
+          "run": 10,
+          "case": "1600x1000@1",
+          "status": "record_failed",
+          "error": "gliff-fixture-gen: capture produced no decodable frames"
+        },
+        {
+          "run": 12,
+          "case": "1440x900@3",
+          "status": "record_failed",
+          "error": "gliff-fixture-gen: connection closed"
+        },
+        {
+          "run": 25,
+          "case": "1800x1120@1",
+          "status": "record_failed",
+          "error": "gliff-fixture-gen: capture command did not exit within 5 s after Bye"
+        },
+        {
+          "run": 28,
+          "case": "1440x900@3",
+          "status": "record_failed",
+          "error": "gliff-fixture-gen: capture produced no decodable frames"
+        }
+      ]
+    },
+    "patched-cpu-dual420-first-frame": {
+      "started_at": "2026-11-28T12:48:34.487069+00:00",
+      "video": "cpu",
+      "chroma": "dual420",
+      "duration_seconds": 12,
+      "minimum_post_resize_frames": 1,
+      "counts": {
+        "passed": 23,
+        "incomplete_or_wrong_config": 1
+      },
+      "case_counts": {
+        "1800x1120@1": {
+          "passed": 6
+        },
+        "1600x1000@1": {
+          "passed": 5,
+          "incomplete_or_wrong_config": 1
+        },
+        "1280x800@2": {
+          "passed": 6
+        },
+        "1440x900@3": {
+          "passed": 6
+        }
+      },
+      "replayed_keyframes": 55,
+      "invalid_aux_keyframes": [],
+      "other_failures": []
+    },
+    "patched-cpu-single420": {
+      "started_at": "2026-11-28T12:51:13.102274+00:00",
+      "video": "cpu",
+      "chroma": "single420",
+      "duration_seconds": 8,
+      "minimum_post_resize_frames": 2,
+      "counts": {
+        "passed": 6
+      },
+      "case_counts": {
+        "1800x1120@1": {
+          "passed": 3
+        },
+        "1280x800@2": {
+          "passed": 3
+        }
+      },
+      "replayed_keyframes": 13,
+      "invalid_aux_keyframes": [],
+      "other_failures": []
+    },
+    "patched-gpu-dual420": {
+      "started_at": "2026-11-28T12:50:44.324022+00:00",
+      "video": "gpu",
+      "chroma": "dual420",
+      "duration_seconds": 8,
+      "minimum_post_resize_frames": 1,
+      "counts": {
+        "passed": 5,
+        "incomplete_or_wrong_config": 1
+      },
+      "case_counts": {
+        "1800x1120@1": {
+          "passed": 3
+        },
+        "1280x800@2": {
+          "passed": 2,
+          "incomplete_or_wrong_config": 1
+        }
+      },
+      "replayed_keyframes": 11,
+      "invalid_aux_keyframes": [],
+      "other_failures": []
+    },
+    "patched-gpu-dual420-retest": {
+      "started_at": "2026-11-28T12:51:44.180320+00:00",
+      "video": "gpu",
+      "chroma": "dual420",
+      "duration_seconds": 12,
+      "minimum_post_resize_frames": 1,
+      "counts": {
+        "passed": 2
+      },
+      "case_counts": {
+        "1280x800@2": {
+          "passed": 2
+        }
+      },
+      "replayed_keyframes": 4,
+      "invalid_aux_keyframes": [],
+      "other_failures": []
+    }
+  },
+  "grayscale_sessions": {
+    "unpatched": {
+      "capture_sha256": "026ecae632a77d596039d5e3984cea23bda79780ba934ce45e826439ca5d63f8",
+      "server_revision": "9d93732ae3fd4319e071feeecf38ab2cfc19edfc",
+      "video": "cpu",
+      "chroma": "dual420",
+      "resize": [
+        1800,
+        1120
+      ],
+      "resize_after": 1,
+      "pattern": "alternating uniform grayscale on the session headless output",
+      "frames": [
+        {
+          "frame_id": 0,
+          "stream_config": 1,
+          "keyframe": true,
+          "main_nal_types": [
+            7,
+            8,
+            5,
+            5,
+            5,
+            5
+          ],
+          "aux_nal_types": [
+            7,
+            8,
+            5,
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "frame_id": 2,
+          "stream_config": 2,
+          "keyframe": true,
+          "main_nal_types": [
+            7,
+            8,
+            5,
+            5,
+            5,
+            5
+          ],
+          "aux_nal_types": [
+            7,
+            8,
+            5,
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "frame_id": 6,
+          "stream_config": 2,
+          "keyframe": true,
+          "main_nal_types": [
+            7,
+            8,
+            5,
+            5,
+            5,
+            5
+          ],
+          "aux_nal_types": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    "patched": {
+      "1280x800": {
+        "capture_sha256": "8c66829f0f2bfd6b77a1ba7b4706864e8f6574a9afff454a347a4f218144551e",
+        "frames_decoded": 9,
+        "frames_decoded_after_resize": 6,
+        "keyframes": [
+          {
+            "frame_id": 0,
+            "generation": 1,
+            "main_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ],
+            "aux_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "frame_id": 1,
+            "generation": 1,
+            "main_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ],
+            "aux_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "frame_id": 3,
+            "generation": 2,
+            "main_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ],
+            "aux_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ]
+          }
+        ]
+      },
+      "1800x1120": {
+        "capture_sha256": "476ee1b9844095972cae364ed2a897dc68985de0c8b2d95a8d11d1fe31426f74",
+        "frames_decoded": 15,
+        "frames_decoded_after_resize": 12,
+        "keyframes": [
+          {
+            "frame_id": 0,
+            "generation": 1,
+            "main_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ],
+            "aux_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "frame_id": 1,
+            "generation": 1,
+            "main_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ],
+            "aux_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "frame_id": 3,
+            "generation": 2,
+            "main_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ],
+            "aux_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "frame_id": 5,
+            "generation": 2,
+            "main_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ],
+            "aux_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "frame_id": 7,
+            "generation": 2,
+            "main_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ],
+            "aux_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "frame_id": 12,
+            "generation": 2,
+            "main_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ],
+            "aux_nal_types": [
+              7,
+              8,
+              5,
+              5,
+              5,
+              5
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
